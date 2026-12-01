@@ -145,6 +145,38 @@
       color: var(--ink);
     }
 
+    .workspace-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .workspace-link {
+      flex: 1 1 120px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 11px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .workspace-link:first-child {
+      border-color: var(--wine);
+      background: var(--wine-soft);
+      color: var(--wine);
+      font-weight: 600;
+    }
+
+    .install-tip {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
     .workflow {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -222,12 +254,22 @@
       <article class="platform-card" id="androidCard">
         <h2>安卓版</h2>
         <p>适配 Chrome、Edge 和安卓手机相机，保留直接下载方式。</p>
-        <a class="button" id="androidLink" href="./01-问诊文字台-安卓.html">进入安卓版</a>
+        <div class="workspace-links">
+          <a class="workspace-link" href="./01-问诊文字台-安卓.html">1. 问诊文字台</a>
+          <a class="workspace-link" href="./02-患者照片台-安卓.html">2. 患者照片台</a>
+          <a class="workspace-link" href="./03-问诊整合台-安卓.html">3. 问诊整合台</a>
+        </div>
+        <p class="install-tip">在 Chrome 菜单中选择“添加到主屏幕”，以后可从桌面直接进入。</p>
       </article>
       <article class="platform-card" id="iosCard">
         <h2>苹果版</h2>
         <p>适配 Safari，生成 Word 后使用“存储到文件或分享”面板。</p>
-        <a class="button secondary" id="iosLink" href="./01-问诊文字台-苹果.html">进入苹果版</a>
+        <div class="workspace-links">
+          <a class="workspace-link" href="./01-问诊文字台-苹果.html">1. 问诊文字台</a>
+          <a class="workspace-link" href="./02-患者照片台-苹果.html">2. 患者照片台</a>
+          <a class="workspace-link" href="./03-问诊整合台-苹果.html">3. 问诊整合台</a>
+        </div>
+        <p class="install-tip">在 Safari 分享菜单中选择“添加到主屏幕”，以后可从桌面直接进入。</p>
       </article>
     </section>
 
