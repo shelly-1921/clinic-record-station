@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8f4033">
+  <meta name="description" content="手机端问诊文字、患者照片和病历整合工具">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>问诊记录小站</title>
+  <style>
+    :root {
+      --ink: #262521;
+      --muted: #777269;
+      --line: #ddd7cc;
+      --paper: #fffefa;
+      --wine: #8f4033;
+      --wine-soft: #f3e7e1;
+      --green: #46725b;
+      --bg: #eeebe4;
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: max(20px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 8% 4%, rgba(171, 138, 94, 0.16), transparent 26rem),
+        linear-gradient(135deg, #f3f0e9, #e8e4dc);
+      color: var(--ink);
+    }
+
+    main {
+      width: min(860px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 28px 24px;
+      border: 1px solid rgba(91, 76, 54, 0.13);
+      border-radius: 22px;
+      background: rgba(255, 254, 250, 0.88);
+      box-shadow: 0 18px 52px rgba(46, 38, 25, 0.09);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .mark {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 15px 15px 15px 5px;
+      background: var(--wine);
+      color: #fff;
+      font-family: "KaiTi", "STKaiti", serif;
+      font-size: 26px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "KaiTi", "STKaiti", serif;
+      font-size: clamp(25px, 7vw, 38px);
+      letter-spacing: 0.03em;
+    }
+
+    .lead {
+      max-width: 620px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .detected {
+      display: inline-flex;
+      margin-top: 17px;
+      padding: 7px 11px;
+      border-radius: 99px;
+      background: var(--wine-soft);
+      color: var(--wine);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .platforms {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .platform-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 254, 250, 0.92);
+    }
+
+    .platform-card.is-detected {
+      border-color: rgba(143, 64, 51, 0.45);
+      box-shadow: 0 0 0 3px rgba(143, 64, 51, 0.07);
+    }
+
+    .platform-card h2 {
+      margin: 0 0 5px;
+      font-size: 19px;
+    }
+
+    .platform-card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 45px;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 17px;
+      border-radius: 11px;
+      background: var(--wine);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .button.secondary {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .step {
+      padding: 15px;
+      border-radius: 14px;
+      background: rgba(255, 254, 250, 0.7);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .privacy {
+      margin: 16px 2px 0;
+      padding: 14px 16px;
+      border-left: 3px solid var(--green);
+      background: rgba(232, 241, 235, 0.74);
+      color: #53645a;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    footer {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 620px) {
+      body {
+        padding-right: 11px;
+        padding-left: 11px;
+      }
+
+      .hero {
+        padding: 22px 17px;
+      }
+
+      .platforms,
+      .workflow {
+        grid-template-columns: 1fr;
+      }
+
+      .button {
+        min-height: 48px;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">问</span>
+        <h1>问诊记录小站</h1>
+      </div>
+      <p class="lead">问诊文字、患者照片、用药照片与最终病历整合。网页可以安装到手机桌面，所有患者数据只保存在当前手机浏览器中，不会上传到 GitHub。</p>
+      <span class="detected" id="detected">请选择你的手机系统</span>
+    </section>
+
+    <section class="platforms" aria-label="选择手机系统">
+      <article class="platform-card" id="androidCard">
+        <h2>安卓版</h2>
+        <p>适配 Chrome、Edge 和安卓手机相机，保留直接下载方式。</p>
+        <a class="button" id="androidLink" href="./01-问诊文字台-安卓.html">进入安卓版</a>
+      </article>
+      <article class="platform-card" id="iosCard">
+        <h2>苹果版</h2>
+        <p>适配 Safari，生成 Word 后使用“存储到文件或分享”面板。</p>
+        <a class="button secondary" id="iosLink" href="./01-问诊文字台-苹果.html">进入苹果版</a>
+      </article>
+    </section>
+
+    <section class="workflow" aria-label="使用流程">
+      <div class="step"><strong>1. 问诊文字台</strong>选择词组、标红并导出文字 Word。</div>
+      <div class="step"><strong>2. 患者照片台</strong>逐位添加患者照片和用药照片，当天批量导出。</div>
+      <div class="step"><strong>3. 问诊整合台</strong>导入两份 Word，自动合并并保存到病历库。</div>
+    </section>
+
+    <div class="privacy"><strong>隐私说明：</strong>本网站是纯前端网页，不上传、不存储患者资料到服务器。草稿和病历库保存在当前手机浏览器中；更换手机或清理浏览器数据前，请把需要的 Word 保存到手机文件。</div>
+    <footer>问诊记录小站 · GitHub Pages</footer>
+  </main>
+
+  <script>
+    (() => {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const detected = document.getElementById("detected");
+      const card = document.getElementById(isIOS ? "iosCard" : "androidCard");
+      if (isIOS || isAndroid) {
+        card?.classList.add("is-detected");
+        detected.textContent = isIOS ? "已检测到 iPhone / iPad，建议使用苹果版" : "已检测到安卓手机，建议使用安卓版";
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+      }
+    })();
+  </script>
+</body>
+</html>

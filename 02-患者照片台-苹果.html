@@ -1,0 +1,2644 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1eee7">
+  <title>患者照片台</title>
+  <style>:root {
+  --ink: #272622;
+  --muted: #77736a;
+  --line: #ddd8ce;
+  --paper: #fffefa;
+  --canvas: #efede7;
+  --card: rgba(255, 255, 255, 0.8);
+  --wine: #8f4033;
+  --wine-dark: #713126;
+  --wine-soft: #f4e8e2;
+  --red: #c62828;
+  --green: #49745f;
+  --green-soft: #e8f1eb;
+  --amber: #9a6b28;
+  --amber-soft: #fbf3e4;
+  --blue: #426b88;
+  --blue-soft: #edf3f7;
+  --shadow: 0 12px 38px rgba(46, 39, 27, 0.08);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 5% 0%, rgba(171, 137, 92, 0.13), transparent 29rem),
+    linear-gradient(135deg, #f2f0ea 0%, #eae7df 100%);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  color: inherit;
+}
+
+.topbar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px clamp(16px, 3vw, 38px);
+  border-bottom: 1px solid rgba(86, 72, 50, 0.12);
+  background: rgba(249, 247, 242, 0.95);
+  backdrop-filter: blur(16px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--wine);
+  color: #fff;
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 21px;
+}
+
+.brand h1,
+.brand p,
+.page-heading h2,
+.page-heading p,
+.card-heading h3 {
+  margin: 0;
+}
+
+.brand h1 {
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 19px;
+}
+
+.brand p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.layout {
+  display: grid;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  gap: 16px;
+  padding: 25px clamp(13px, 3vw, 36px) 100px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.page-heading h2 {
+  margin-top: 4px;
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 28px;
+}
+
+.page-heading p {
+  max-width: 590px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.eyebrow {
+  color: var(--wine);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.card {
+  padding: 20px;
+  border: 1px solid rgba(92, 79, 58, 0.13);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(53, 46, 35, 0.025);
+}
+
+.card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.card-heading h3 {
+  font-size: 14px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.button {
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 150ms ease;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.button-primary {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: var(--wine-dark);
+}
+
+.button-quiet {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.button-danger {
+  border-color: #dfcbc5;
+  background: #fff6f3;
+  color: #8f3f32;
+}
+
+.button-small {
+  min-height: 33px;
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+.button-full {
+  width: 100%;
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #66625a;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.field textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.65;
+}
+
+.field input:focus,
+.field textarea:focus,
+.rich-editor:focus {
+  border-color: rgba(143, 64, 51, 0.62);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(143, 64, 51, 0.08);
+}
+
+.meta-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meta-box {
+  display: grid;
+  gap: 4px;
+  padding: 11px 12px;
+  border: 1px solid #e3ded3;
+  border-radius: 9px;
+  background: #f8f5ee;
+}
+
+.meta-box span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.meta-box strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-value {
+  color: var(--wine);
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: var(--wine-soft);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.toggle-row input {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  accent-color: var(--wine);
+}
+
+.format-bar {
+  position: sticky;
+  z-index: 10;
+  top: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+  padding: 7px;
+  border: 1px solid #e3ded3;
+  border-radius: 9px;
+  background: rgba(248, 245, 238, 0.96);
+  backdrop-filter: blur(10px);
+}
+
+.format-bar button {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.format-bar button:hover {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.format-bar .red-action {
+  color: var(--red);
+}
+
+.active-editor-label {
+  width: 100%;
+  padding: 2px 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.section-list {
+  display: grid;
+  gap: 12px;
+}
+
+.section-block {
+  padding: 15px;
+  border: 1px solid #e3ded4;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.section-count {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.rich-editor {
+  min-height: 57px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.72;
+}
+
+.rich-editor:empty::before {
+  color: #aaa69d;
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.phrase-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.phrase-button {
+  min-height: 31px;
+  padding: 5px 9px;
+  border: 1px solid #d8dfd9;
+  border-radius: 99px;
+  background: #f3f7f4;
+  color: #506257;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.phrase-button.is-finding {
+  border-color: #ead4cf;
+  background: #fff3ef;
+  color: #98483d;
+}
+
+.phrase-button:hover {
+  filter: brightness(0.98);
+  transform: translateY(-1px);
+}
+
+.custom-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.custom-entry input {
+  min-width: 0;
+  height: 34px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  outline: 0;
+  background: #fff;
+  font-size: 11px;
+}
+
+.custom-entry button {
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f7f4ed;
+  cursor: pointer;
+  color: #5f5b52;
+  font-size: 10px;
+}
+
+.custom-entry button.is-finding {
+  border-color: #ead4cf;
+  background: #fff3ef;
+  color: var(--red);
+}
+
+.phrase-token {
+  display: inline;
+  border-bottom: 1px dotted rgba(74, 74, 68, 0.35);
+  cursor: pointer;
+}
+
+.phrase-token[style*="#c62828"],
+.phrase-token[style*="rgb(198, 40, 40)"] {
+  color: var(--red);
+}
+
+.note-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--wine);
+  background: var(--wine-soft);
+  color: #74645d;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.file-drop {
+  position: relative;
+  display: grid;
+  min-height: 115px;
+  place-items: center;
+  padding: 18px;
+  border: 1px dashed #cdc6b8;
+  border-radius: 11px;
+  background: #f8f5ee;
+  color: var(--muted);
+  text-align: center;
+}
+
+.file-drop.is-over {
+  border-color: var(--wine);
+  background: var(--wine-soft);
+}
+
+.file-drop strong,
+.file-drop span {
+  display: block;
+}
+
+.file-drop strong {
+  margin-bottom: 4px;
+  color: #5d5951;
+  font-size: 12px;
+}
+
+.file-drop span {
+  font-size: 10px;
+}
+
+.upload-input {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip: rect(0 0 0 0);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.photo-owner-line {
+  margin: 2px 0 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--wine);
+  background: var(--wine-soft);
+  color: var(--wine-dark);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.photo-card {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: #f3f1ec;
+}
+
+.photo-card .photo-index {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(28, 27, 24, 0.78);
+  color: #fff;
+  font-size: 9px;
+}
+
+.photo-card .photo-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 5px;
+}
+
+.photo-card .photo-actions button {
+  min-height: 28px;
+  border: 0;
+  border-radius: 5px;
+  background: #f5f2eb;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.photo-caption {
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  outline: 0;
+  background: #fff;
+  font-size: 10px;
+}
+
+.bottom-bar {
+  position: fixed;
+  z-index: 40;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px max(14px, calc((100vw - 1180px) / 2 + 36px));
+  border-top: 1px solid rgba(86, 72, 50, 0.15);
+  background: rgba(250, 248, 244, 0.96);
+  backdrop-filter: blur(14px);
+}
+
+.bottom-status {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.bottom-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 100;
+  bottom: 76px;
+  left: 50%;
+  max-width: calc(100vw - 30px);
+  padding: 10px 15px;
+  border-radius: 8px;
+  background: #292823;
+  color: #fff;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+  transition: 180ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.notice {
+  padding: 10px 12px;
+  border: 1px solid #eadcbf;
+  border-radius: 8px;
+  background: var(--amber-soft);
+  color: #75613e;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.case-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.photo-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.photo-mini-grid:empty {
+  display: none;
+}
+
+.photo-mini {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  min-height: 68px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f5f2eb;
+}
+
+.photo-mini img {
+  display: block;
+  width: 100%;
+  height: 78px;
+  object-fit: cover;
+}
+
+.photo-mini span {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: rgba(28, 27, 24, 0.76);
+  color: #fff;
+  font-size: 8px;
+}
+
+.import-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.package-box {
+  display: grid;
+  gap: 5px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #faf8f3;
+}
+
+.package-box strong {
+  font-size: 11px;
+}
+
+.package-box span {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.case-list {
+  display: grid;
+  gap: 9px;
+}
+
+.case-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.case-item.is-selected {
+  border-color: rgba(143, 64, 51, 0.55);
+  background: #fffaf7;
+  box-shadow: 0 0 0 2px rgba(143, 64, 51, 0.07);
+}
+
+.case-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.case-copy strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-copy span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 99px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.status-waiting {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.status-ready {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.empty-state {
+  padding: 22px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.library-list {
+  display: grid;
+  gap: 8px;
+}
+
+.library-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.library-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.library-copy strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-copy span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.library-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.entry-list {
+  display: grid;
+  gap: 8px;
+}
+
+.entry-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.entry-number {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--wine-soft);
+  color: var(--wine);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.entry-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.entry-copy strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-copy span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.entry-actions {
+  display: flex;
+  gap: 5px;
+}
+
+@media (max-width: 520px) {
+  .entry-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .entry-actions {
+    grid-column: 1 / -1;
+  }
+
+  .entry-actions .button {
+    flex: 1;
+  }
+}
+
+.paper-wrap {
+  overflow: auto;
+  padding: 12px;
+  border-radius: 11px;
+  background: #e7e3da;
+}
+
+.paper {
+  width: min(100%, 794px);
+  min-height: 920px;
+  margin: 0 auto;
+  padding: 60px 65px 70px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-family: "SimSun", "Songti SC", "Microsoft YaHei", serif;
+  color: #292929;
+}
+
+.paper-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 28px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.paper-chief {
+  margin: 0 0 28px;
+  color: var(--red);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.preview-section {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 22px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.preview-section-label {
+  font-weight: 500;
+}
+
+.preview-section-value {
+  min-height: 24px;
+  word-break: break-word;
+}
+
+.preview-section-value:empty::before {
+  color: #aaa79f;
+  content: "—";
+}
+
+.appendix {
+  margin-top: 34px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.appendix h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+.appendix-group + .appendix-group {
+  margin-top: 26px;
+}
+
+.appendix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.appendix-photo {
+  margin: 0;
+}
+
+.appendix-photo img {
+  display: block;
+  width: 100%;
+  max-height: 390px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  background: #f5f3ee;
+}
+
+.appendix-photo figcaption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .topbar {
+    min-height: 64px;
+    padding: 9px 13px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+  }
+
+  .brand p,
+  .top-actions .button-quiet,
+  .top-actions .button-danger {
+    display: none;
+  }
+
+  .top-actions .button {
+    min-height: 36px;
+    padding: 7px 11px;
+  }
+
+  .layout {
+    gap: 11px;
+    padding: 17px 11px 95px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-heading h2 {
+    font-size: 24px;
+  }
+
+  .card {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+
+  .input-grid,
+  .meta-strip,
+  .import-row {
+    grid-template-columns: 1fr;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    font-size: 16px;
+  }
+
+  .format-bar {
+    top: 64px;
+  }
+
+  .section-block {
+    padding: 13px 11px;
+  }
+
+  .rich-editor {
+    font-size: 15px;
+  }
+
+  .phrase-button {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-card img {
+    height: 130px;
+  }
+
+  .bottom-bar {
+    padding: 8px 11px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-status {
+    display: none;
+  }
+
+  .bottom-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr 1.4fr;
+  }
+
+  .bottom-actions .button {
+    min-height: 45px;
+  }
+
+  .paper-wrap {
+    margin: 0 -3px;
+    padding: 7px;
+  }
+
+  .paper {
+    min-height: 760px;
+    padding: 31px 23px 45px;
+  }
+
+  .paper-header,
+  .paper-chief,
+  .preview-section {
+    font-size: 13px;
+  }
+
+  .preview-section {
+    grid-template-columns: 73px minmax(0, 1fr);
+    margin-bottom: 18px;
+  }
+
+  .appendix-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .topbar,
+  .page-heading,
+  .bottom-bar,
+  .toast,
+  .no-print {
+    display: none !important;
+  }
+
+  .layout {
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .paper-wrap {
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+  }
+
+  .paper {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 22mm 20mm;
+    box-shadow: none;
+  }
+
+  .appendix {
+    break-before: page;
+  }
+
+  .appendix-photo {
+    break-inside: avoid;
+  }
+}
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro SC", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-text-size-adjust: 100%;
+}
+
+.topbar {
+  padding-top: max(11px, env(safe-area-inset-top));
+}
+
+.card,
+.section-block,
+.photo-card,
+.photo-mini {
+  -webkit-backface-visibility: hidden;
+}
+
+.bottom-bar {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 28px rgba(35, 30, 22, 0.1);
+}
+
+.platform-file-sheet {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  padding: 18px 12px calc(18px + env(safe-area-inset-bottom));
+  background: rgba(30, 27, 22, 0.42);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.platform-file-sheet-panel {
+  width: min(520px, 100%);
+  margin: 0 auto;
+  padding: 22px 18px 14px;
+  border-radius: 22px;
+  background: #fffefa;
+  color: #272622;
+  box-shadow: 0 20px 60px rgba(22, 19, 14, 0.28);
+}
+
+.platform-file-sheet-panel h3 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.platform-file-sheet-panel p {
+  margin: 0 0 16px;
+  color: #77736a;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.platform-file-sheet-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.platform-file-sheet-actions button {
+  min-height: 48px;
+  border: 1px solid #ddd8ce;
+  border-radius: 12px;
+  background: #f7f4ed;
+  color: #272622;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.platform-file-sheet-actions button.primary {
+  border-color: #8f4033;
+  background: #8f4033;
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .button,
+  .phrase-button,
+  .custom-entry button,
+  .format-bar button {
+    min-height: 44px;
+  }
+
+  .topbar {
+    padding-top: max(9px, env(safe-area-inset-top));
+  }
+
+  .layout {
+    padding-bottom: calc(102px + env(safe-area-inset-bottom));
+  }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">照</span>
+      <div>
+        <h1>患者照片台</h1>
+        <p>逐个患者添加 · 当天统一导出</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="button button-primary" id="exportDayTop" type="button">导出当天 Word</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="page-heading">
+      <div>
+        <span class="eyebrow">安卓 · 每日照片工作台</span>
+        <h2>患者照片记录</h2>
+        <p>拍照人员只需填写姓名、选择诊断，然后分别添加患者照片和用药照片。完成一位患者就加入当天清单，下一位继续添加。</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="input-grid">
+        <label class="field">
+          <span>记录日期</span>
+          <input id="recordDate" type="date">
+        </label>
+        <label class="field">
+          <span>患者姓名 <strong style="color:var(--red)">必填</strong></span>
+          <input id="patientName" type="text" placeholder="例如：杨朵">
+        </label>
+        <label class="field">
+          <span>照片 / 用药记录者 <strong style="color:var(--red)">必填</strong></span>
+          <input id="recordist" type="text" placeholder="例如：杨舒同">
+        </label>
+        <label class="field">
+          <span>诊断 <strong style="color:var(--red)">必填</strong></span>
+          <select id="diagnosis">
+            <option value="">请选择诊断</option>
+            <option value="皮疹">皮疹</option>
+            <option value="湿疹">湿疹</option>
+            <option value="皮炎">皮炎</option>
+            <option value="痤疮">痤疮</option>
+            <option value="荨麻疹">荨麻疹</option>
+            <option value="银屑病">银屑病</option>
+            <option value="白癜风">白癜风</option>
+            <option value="脱发">脱发</option>
+            <option value="黄褐斑">黄褐斑</option>
+            <option value="其他">其他</option>
+          </select>
+        </label>
+        <label class="field" id="otherDiagnosisField" hidden>
+          <span>其他诊断</span>
+          <input id="otherDiagnosis" type="text" maxlength="30" placeholder="填写诊断名称">
+        </label>
+      </div>
+      <div class="meta-strip" style="margin-top:12px;">
+        <div class="meta-box"><span>当天已添加</span><strong id="dayEntryCount">0 位</strong></div>
+        <div class="meta-box"><span>当前患者照片</span><strong id="patientPhotoCount">0 张</strong></div>
+        <div class="meta-box"><span>当前用药照片</span><strong id="medicationPhotoCount">0 张</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-heading">
+        <div>
+          <h3>一、患者照片</h3>
+          <span class="hint">患处、舌象、面色等需要随病历保存的照片</span>
+        </div>
+        <div class="upload-actions">
+          <button class="button button-small button-camera" id="patientCameraButton" type="button">拍照</button>
+          <button class="button button-small button-quiet" id="patientAlbumButton" type="button">相册</button>
+        </div>
+        <input class="upload-input" id="patientCameraInput" type="file" accept="image/*" capture="environment">
+        <input class="upload-input" id="patientAlbumInput" type="file" accept="image/*" multiple>
+      </div>
+      <div class="photo-owner-line" id="patientPhotoOwner">患者照片记录者：未填写</div>
+      <div class="photo-grid" id="patientPhotoGrid"></div>
+      <div class="empty-state" id="patientPhotoEmpty">还没有患者照片</div>
+    </section>
+
+    <section class="card">
+      <div class="card-heading">
+        <div>
+          <h3>二、用药照片</h3>
+          <span class="hint">处方、药袋、药方或用药说明照片</span>
+        </div>
+        <div class="upload-actions">
+          <button class="button button-small button-camera" id="medicationCameraButton" type="button">拍照</button>
+          <button class="button button-small button-quiet" id="medicationAlbumButton" type="button">相册</button>
+        </div>
+        <input class="upload-input" id="medicationCameraInput" type="file" accept="image/*" capture="environment">
+        <input class="upload-input" id="medicationAlbumInput" type="file" accept="image/*" multiple>
+      </div>
+      <div class="photo-owner-line" id="medicationOwner">用药记录者：未填写</div>
+      <div class="photo-grid" id="medicationPhotoGrid"></div>
+      <div class="empty-state" id="medicationPhotoEmpty">还没有用药照片</div>
+    </section>
+
+    <section class="card add-entry-card">
+      <div class="card-heading">
+        <div>
+          <h3 id="entryFormTitle">把当前患者加入当天清单</h3>
+          <span class="hint">加入后可继续录入下一位患者</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="button button-primary" id="saveEntryButton" type="button">加入当天清单</button>
+        <button class="button button-quiet" id="cancelEditButton" type="button" hidden>取消修改</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-heading">
+        <div>
+          <h3>当天患者清单</h3>
+          <span class="hint" id="entryListHint">每加入一位患者会显示在这里</span>
+        </div>
+      </div>
+      <div class="entry-list" id="entryList">
+        <div class="empty-state">当天还没有患者记录</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <span class="bottom-status" id="bottomStatus">当天 0 位患者</span>
+    <div class="bottom-actions">
+      <button class="button button-quiet" id="saveDraftButton" type="button">保存草稿</button>
+      <button class="button button-primary" id="exportDayBottom" type="button">导出当天 Word</button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>(function (global) {
+  "use strict";
+
+  document.body.dataset.platform = "ios";
+  let activeDelivery = null;
+
+  function directDownload(fileName, blob) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function deliver(fileName, blob) {
+    const file = new File([blob], fileName, { type: blob.type || "application/octet-stream" });
+    activeDelivery = { fileName, blob, file };
+    showSheet(fileName);
+  }
+
+  function showSheet(fileName) {
+    document.querySelector(".platform-file-sheet")?.remove();
+    const sheet = document.createElement("div");
+    sheet.className = "platform-file-sheet";
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-label", "保存或分享文档");
+    sheet.innerHTML = `
+      <div class="platform-file-sheet-panel">
+        <h3>文档已经生成</h3>
+        <p>${escapeHtml(fileName)}</p>
+        <div class="platform-file-sheet-actions">
+          <button class="primary" type="button" data-file-share>存储到“文件”或分享</button>
+          <button type="button" data-file-download>直接下载</button>
+          <button type="button" data-file-close>关闭</button>
+        </div>
+      </div>`;
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click", async (event) => {
+      if (event.target === sheet || event.target.closest("[data-file-close]")) {
+        sheet.remove();
+        return;
+      }
+      if (event.target.closest("[data-file-download]")) {
+        directDownload(activeDelivery.fileName, activeDelivery.blob);
+        sheet.remove();
+        return;
+      }
+      if (event.target.closest("[data-file-share]")) {
+        try {
+          if (navigator.canShare?.({ files: [activeDelivery.file] })) {
+            await navigator.share({
+              files: [activeDelivery.file],
+              title: activeDelivery.fileName,
+            });
+            sheet.remove();
+          } else {
+            directDownload(activeDelivery.fileName, activeDelivery.blob);
+            sheet.remove();
+          }
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            directDownload(activeDelivery.fileName, activeDelivery.blob);
+            sheet.remove();
+          }
+        }
+      }
+    });
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  global.ClinicPlatform = {
+    name: "ios",
+    deliver,
+  };
+})(window);
+
+(function (global) {
+  "use strict";
+
+  const encoder = new TextEncoder();
+  const crcTable = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n += 1) {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) {
+        c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      }
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i += 1) {
+      crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function escapeXml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function dosDateTime(date = new Date()) {
+    const year = Math.max(1980, date.getFullYear());
+    return {
+      time: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+      date: ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate(),
+    };
+  }
+
+  function concatBytes(parts) {
+    const length = parts.reduce((sum, part) => sum + part.length, 0);
+    const result = new Uint8Array(length);
+    let offset = 0;
+    for (const part of parts) {
+      result.set(part, offset);
+      offset += part.length;
+    }
+    return result;
+  }
+
+  function u16(value) {
+    return new Uint8Array([value & 0xff, (value >>> 8) & 0xff]);
+  }
+
+  function u32(value) {
+    const number = value >>> 0;
+    return new Uint8Array([
+      number & 0xff,
+      (number >>> 8) & 0xff,
+      (number >>> 16) & 0xff,
+      (number >>> 24) & 0xff,
+    ]);
+  }
+
+  function makeZip(files) {
+    const stamp = dosDateTime();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const name = encoder.encode(file.name);
+      const data = file.data instanceof Uint8Array ? file.data : encoder.encode(file.data);
+      const checksum = crc32(data);
+      const localHeader = concatBytes([
+        u32(0x04034b50),
+        u16(20),
+        u16(0x0800),
+        u16(0),
+        u16(stamp.time),
+        u16(stamp.date),
+        u32(checksum),
+        u32(data.length),
+        u32(data.length),
+        u16(name.length),
+        u16(0),
+        name,
+      ]);
+      localParts.push(localHeader, data);
+
+      const centralHeader = concatBytes([
+        u32(0x02014b50),
+        u16(20),
+        u16(20),
+        u16(0x0800),
+        u16(0),
+        u16(stamp.time),
+        u16(stamp.date),
+        u32(checksum),
+        u32(data.length),
+        u32(data.length),
+        u16(name.length),
+        u16(0),
+        u16(0),
+        u16(0),
+        u16(0),
+        u32(0),
+        u32(offset),
+        name,
+      ]);
+      centralParts.push(centralHeader);
+      offset += localHeader.length + data.length;
+    }
+
+    const central = concatBytes(centralParts);
+    const end = concatBytes([
+      u32(0x06054b50),
+      u16(0),
+      u16(0),
+      u16(files.length),
+      u16(files.length),
+      u32(central.length),
+      u32(offset),
+      u16(0),
+    ]);
+    return concatBytes([...localParts, central, end]);
+  }
+
+  function runXml(run, defaults = {}) {
+    const text = String(run.text ?? "");
+    if (!text) return "";
+    const pieces = text.split("\n");
+    const bold = run.bold ?? defaults.bold;
+    const color = run.color ?? defaults.color;
+    const size = run.size ?? defaults.size;
+    const font = run.font ?? defaults.font;
+    const properties = [];
+
+    if (font) {
+      properties.push(
+        `<w:rFonts w:ascii="${escapeXml(font)}" w:hAnsi="${escapeXml(font)}" w:eastAsia="${escapeXml(font)}"/>`,
+      );
+    }
+    if (bold) properties.push("<w:b/>");
+    if (color) properties.push(`<w:color w:val="${escapeXml(color.replace("#", "").toUpperCase())}"/>`);
+    if (size) properties.push(`<w:sz w:val="${Math.round(size * 2)}"/><w:szCs w:val="${Math.round(size * 2)}"/>`);
+
+    return pieces
+      .map((piece, index) => {
+        const breakXml = index > 0 ? "<w:r><w:br/></w:r>" : "";
+        return `${breakXml}<w:r><w:rPr>${properties.join("")}</w:rPr><w:t xml:space="preserve">${escapeXml(piece)}</w:t></w:r>`;
+      })
+      .join("");
+  }
+
+  function paragraphXml(paragraph) {
+    const paragraphs = [];
+    const runs = paragraph.runs?.length ? paragraph.runs : [{ text: paragraph.text || "" }];
+    const text = runs.map((run) => run.text || "").join("");
+    const splitRuns = [];
+
+    runs.forEach((run) => {
+      const value = String(run.text ?? "");
+      const pieces = value.split("\n");
+      pieces.forEach((piece, index) => {
+        if (index > 0) splitRuns.push({ ...run, text: "\n" });
+        if (piece) splitRuns.push({ ...run, text: piece });
+      });
+    });
+
+    const groups = [[]];
+    splitRuns.forEach((run) => {
+      if (run.text === "\n") {
+        groups.push([]);
+      } else {
+        groups[groups.length - 1].push(run);
+      }
+    });
+
+    groups.forEach((group, index) => {
+      if (!group.length && groups.length > 1 && index < groups.length - 1) {
+        groups[index + 1].unshift({ text: "" });
+      }
+    });
+
+    groups.forEach((group, index) => {
+      const properties = [];
+      const line = Math.round((paragraph.line || 1.5) * 240);
+      properties.push(`<w:line w:val="${line}" w:lineRule="auto"/>`);
+      properties.push(`<w:spacing w:before="${paragraph.before || 0}" w:after="${paragraph.after ?? 160}"/>`);
+      if (paragraph.align) properties.push(`<w:jc w:val="${paragraph.align}"/>`);
+      if (paragraph.indentLeft) properties.push(`<w:ind w:left="${paragraph.indentLeft}"/>`);
+      if (paragraph.keepNext) properties.push("<w:keepNext/>");
+
+      const content = group.map((run) => runXml(run, {
+        bold: paragraph.bold,
+        color: paragraph.color,
+        size: paragraph.size || 11,
+        font: paragraph.font || "宋体",
+      })).join("");
+
+      paragraphs.push(`<w:p><w:pPr>${properties.join("")}</w:pPr>${content}</w:p>`);
+    });
+
+    if (!runs.some((run) => run.text) && !text) {
+      paragraphs.push(
+        `<w:p><w:pPr><w:spacing w:after="${paragraph.after ?? 160}"/></w:pPr></w:p>`,
+      );
+    }
+
+    return paragraphs.join("");
+  }
+
+  function imageParagraphXml(image, relationId, index, dimensions) {
+    const cx = Math.round(dimensions.width * 360000);
+    const cy = Math.round(dimensions.height * 360000);
+    const id = index + 10;
+    return `
+      <w:p>
+        <w:pPr><w:jc w:val="center"/><w:spacing w:before="120" w:after="80"/></w:pPr>
+        <w:r>
+          <w:drawing>
+            <wp:inline distT="0" distB="0" distL="0" distR="0">
+              <wp:extent cx="${cx}" cy="${cy}"/>
+              <wp:docPr id="${id}" name="问诊照片 ${index + 1}"/>
+              <wp:cNvGraphicFramePr>
+                <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+              </wp:cNvGraphicFramePr>
+              <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                  <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                    <pic:nvPicPr>
+                      <pic:cNvPr id="${id}" name="问诊照片 ${index + 1}"/>
+                      <pic:cNvPicPr/>
+                    </pic:nvPicPr>
+                    <pic:blipFill>
+                      <a:blip r:embed="${relationId}"/>
+                      <a:stretch><a:fillRect/></a:stretch>
+                    </pic:blipFill>
+                    <pic:spPr>
+                      <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
+                      <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                    </pic:spPr>
+                  </pic:pic>
+                </a:graphicData>
+              </a:graphic>
+            </wp:inline>
+          </w:drawing>
+        </w:r>
+      </w:p>`;
+  }
+
+  function fitImage(image) {
+    const maxWidth = 16;
+    const maxHeight = 21;
+    let width = Number(image.width) || 1;
+    let height = Number(image.height) || 1;
+    const scale = Math.min(maxWidth / width, maxHeight / height, 1);
+    width *= scale;
+    height *= scale;
+    return { width, height };
+  }
+
+  function dataUrlBytes(dataUrl) {
+    const match = /^data:[^;]+;base64,(.*)$/.exec(dataUrl);
+    if (!match) throw new Error("照片格式无法读取");
+    const binary = atob(match[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  async function createDocx(options) {
+    const paragraphs = options.paragraphs || [];
+    const images = options.images || [];
+    const extraFiles = options.extraFiles || [];
+    const files = [];
+    const relationships = [
+      '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+    ];
+
+    const imageParagraphs = [];
+    images.forEach((image, index) => {
+      const relationId = `rIdImage${index + 1}`;
+      relationships.push(
+        `<Relationship Id="${relationId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${index + 1}.jpeg"/>`,
+      );
+      imageParagraphs.push(imageParagraphXml(image, relationId, index, fitImage(image)));
+      imageParagraphs.push(
+        paragraphXml({
+          runs: [{ text: image.caption || `附照 ${index + 1}` }],
+          align: "center",
+          size: 9,
+          color: "777777",
+          after: 220,
+        }),
+      );
+      files.push({
+        name: `word/media/image${index + 1}.jpeg`,
+        data: dataUrlBytes(image.dataUrl),
+      });
+    });
+
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      <w:document
+        xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+        <w:body>
+          ${paragraphs.map(paragraphXml).join("")}
+          ${images.length ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : ""}
+          ${imageParagraphs.join("")}
+          <w:sectPr>
+            <w:pgSz w:w="11906" w:h="16838"/>
+            <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/>
+          </w:sectPr>
+        </w:body>
+      </w:document>`;
+
+    files.unshift(
+      {
+        name: "[Content_Types].xml",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+            <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+            <Default Extension="xml" ContentType="application/xml"/>
+            <Default Extension="jpeg" ContentType="image/jpeg"/>
+            <Default Extension="json" ContentType="application/json"/>
+            <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+            <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+          </Types>`,
+      },
+      {
+        name: "_rels/.rels",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+            <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+          </Relationships>`,
+      },
+      {
+        name: "word/_rels/document.xml.rels",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+            ${relationships.join("")}
+          </Relationships>`,
+      },
+      {
+        name: "word/styles.xml",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+            <w:docDefaults>
+              <w:rPrDefault>
+                <w:rPr>
+                  <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="宋体"/>
+                  <w:sz w:val="22"/>
+                  <w:szCs w:val="22"/>
+                </w:rPr>
+              </w:rPrDefault>
+            </w:docDefaults>
+            <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+              <w:name w:val="Normal"/>
+              <w:qFormat/>
+            </w:style>
+          </w:styles>`,
+      },
+      { name: "word/document.xml", data: documentXml },
+    );
+
+    for (const file of extraFiles) {
+      if (!file?.name || file.data == null) continue;
+      files.push({
+        name: String(file.name).replace(/^\/+/, ""),
+        data: file.data instanceof Uint8Array ? file.data : encoder.encode(String(file.data)),
+      });
+    }
+
+    const zip = makeZip(files);
+    return new Blob([zip], {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+  }
+
+  global.ClinicDocx = {
+    createDocx,
+    escapeXml,
+    _makeZip: makeZip,
+  };
+})(window);
+
+(function (global) {
+  "use strict";
+
+  const decoder = new TextDecoder("utf-8");
+
+  async function readPackage(file) {
+    if (!file) throw new Error("没有选择文件");
+    if (file.size > 60 * 1024 * 1024) throw new Error("文档超过 60 MB，请减少照片后重试");
+    if (/\.json$/i.test(file.name || "")) {
+      return JSON.parse(await file.text());
+    }
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    if (!isZip(bytes)) throw new Error("请选择文字台或照片台导出的 Word 文档");
+    const entries = await readStoredZip(bytes);
+    const dataPart = entries.get("customXml/clinic-data.json");
+    if (!dataPart) {
+      throw new Error("这份 Word 不是由离线工作台导出的，未找到病例数据");
+    }
+    return JSON.parse(decoder.decode(dataPart));
+  }
+
+  function isZip(bytes) {
+    return bytes.length >= 4 &&
+      bytes[0] === 0x50 && bytes[1] === 0x4b &&
+      bytes[2] === 0x03 && bytes[3] === 0x04;
+  }
+
+  async function readStoredZip(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const eocd = findEndOfCentralDirectory(view);
+    if (eocd < 0) throw new Error("Word 文档结构无法读取");
+    const fileCount = view.getUint16(eocd + 10, true);
+    let offset = view.getUint32(eocd + 16, true);
+    const entries = new Map();
+
+    for (let index = 0; index < fileCount; index += 1) {
+      if (view.getUint32(offset, true) !== 0x02014b50) {
+        throw new Error("Word 文档目录结构损坏");
+      }
+      const compression = view.getUint16(offset + 10, true);
+      const compressedSize = view.getUint32(offset + 20, true);
+      const nameLength = view.getUint16(offset + 28, true);
+      const extraLength = view.getUint16(offset + 30, true);
+      const commentLength = view.getUint16(offset + 32, true);
+      const localOffset = view.getUint32(offset + 42, true);
+      const nameStart = offset + 46;
+      const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength));
+
+      if (view.getUint32(localOffset, true) !== 0x04034b50) {
+        throw new Error("Word 文档文件头损坏");
+      }
+      const localNameLength = view.getUint16(localOffset + 26, true);
+      const localExtraLength = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+      const compressed = bytes.subarray(dataStart, dataStart + compressedSize);
+
+      if (compression === 0) {
+        entries.set(name, compressed);
+      } else if (compression === 8 && "DecompressionStream" in global) {
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        entries.set(name, new Uint8Array(await new Response(stream).arrayBuffer()));
+      } else {
+        throw new Error("这份 Word 已被重新压缩保存，请重新使用文字台或照片台导出的原文件");
+      }
+      offset = nameStart + nameLength + extraLength + commentLength;
+    }
+    return entries;
+  }
+
+  function findEndOfCentralDirectory(view) {
+    const minimum = Math.max(0, view.byteLength - 65557);
+    for (let index = view.byteLength - 22; index >= minimum; index -= 1) {
+      if (view.getUint32(index, true) === 0x06054b50) return index;
+    }
+    return -1;
+  }
+
+  global.ClinicPackage = {
+    read: readPackage,
+  };
+})(window);
+
+(function () {
+  "use strict";
+
+  const DB_NAME = "clinic-photo-desk";
+  const DB_VERSION = 2;
+  const STORE = "daily-drafts";
+  const DRAFT_KEY = "current";
+  const BATCH_SCHEMA = "clinic-consultation/photos-batch";
+
+  const state = {
+    recordDate: localDateValue(),
+    entries: [],
+    draft: {
+      patientName: "",
+      recordist: "",
+      diagnosis: "",
+      otherDiagnosis: "",
+      patientPhotos: [],
+      medicationPhotos: [],
+      editingId: "",
+    },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  let dbPromise = null;
+  let saveTimer = null;
+  let toastTimer = null;
+  const elements = {};
+
+  document.addEventListener("DOMContentLoaded", init);
+
+  async function init() {
+    cacheElements();
+    bindEvents();
+    await restoreDraft();
+    syncForm();
+    renderAll();
+  }
+
+  function cacheElements() {
+    [
+      "recordDate", "patientName", "recordist", "diagnosis", "otherDiagnosis", "otherDiagnosisField",
+      "dayEntryCount", "patientPhotoCount", "medicationPhotoCount",
+      "patientPhotoOwner", "medicationOwner",
+      "patientCameraButton", "patientAlbumButton", "patientCameraInput", "patientAlbumInput",
+      "medicationCameraButton", "medicationAlbumButton", "medicationCameraInput", "medicationAlbumInput",
+      "patientPhotoGrid", "medicationPhotoGrid", "patientPhotoEmpty", "medicationPhotoEmpty",
+      "entryFormTitle", "saveEntryButton", "cancelEditButton", "entryList", "entryListHint",
+      "exportDayTop", "exportDayBottom", "saveDraftButton", "bottomStatus", "toast",
+    ].forEach((id) => {
+      elements[id] = document.getElementById(id);
+    });
+  }
+
+  function bindEvents() {
+    elements.recordDate.addEventListener("change", () => {
+      state.recordDate = elements.recordDate.value || localDateValue();
+      cancelEdit(false);
+      renderAll();
+      scheduleSave();
+    });
+    elements.patientName.addEventListener("input", () => {
+      state.draft.patientName = elements.patientName.value;
+      updateOwnerLabels();
+      scheduleSave();
+    });
+    elements.recordist.addEventListener("input", () => {
+      state.draft.recordist = elements.recordist.value;
+      updateOwnerLabels();
+      scheduleSave();
+    });
+    elements.diagnosis.addEventListener("change", () => {
+      state.draft.diagnosis = elements.diagnosis.value;
+      elements.otherDiagnosisField.hidden = state.draft.diagnosis !== "其他";
+      scheduleSave();
+    });
+    elements.otherDiagnosis.addEventListener("input", () => {
+      state.draft.otherDiagnosis = elements.otherDiagnosis.value;
+      scheduleSave();
+    });
+
+    elements.patientCameraButton.addEventListener("click", () => elements.patientCameraInput.click());
+    elements.patientAlbumButton.addEventListener("click", () => elements.patientAlbumInput.click());
+    elements.medicationCameraButton.addEventListener("click", () => elements.medicationCameraInput.click());
+    elements.medicationAlbumButton.addEventListener("click", () => elements.medicationAlbumInput.click());
+
+    elements.patientCameraInput.addEventListener("change", () => addFiles(elements.patientCameraInput, "patientPhotos"));
+    elements.patientAlbumInput.addEventListener("change", () => addFiles(elements.patientAlbumInput, "patientPhotos"));
+    elements.medicationCameraInput.addEventListener("change", () => addFiles(elements.medicationCameraInput, "medicationPhotos"));
+    elements.medicationAlbumInput.addEventListener("change", () => addFiles(elements.medicationAlbumInput, "medicationPhotos"));
+
+    elements.patientPhotoGrid.addEventListener("click", handlePhotoAction);
+    elements.medicationPhotoGrid.addEventListener("click", handlePhotoAction);
+    [elements.patientPhotoGrid, elements.medicationPhotoGrid].forEach((grid) => {
+      grid.addEventListener("input", (event) => {
+        const input = event.target.closest("[data-caption-id]");
+        if (!input) return;
+        const group = input.dataset.mediaGroup;
+        const photo = state.draft[group].find((item) => item.id === input.dataset.captionId);
+        if (photo) {
+          photo.caption = input.value;
+          scheduleSave();
+        }
+      });
+    });
+
+    elements.saveEntryButton.addEventListener("click", saveEntry);
+    elements.cancelEditButton.addEventListener("click", () => cancelEdit(true));
+    elements.entryList.addEventListener("click", handleEntryAction);
+    elements.exportDayTop.addEventListener("click", exportDayDocument);
+    elements.exportDayBottom.addEventListener("click", exportDayDocument);
+    elements.saveDraftButton.addEventListener("click", () => saveDraft(true));
+    window.addEventListener("beforeunload", saveDraft);
+  }
+
+  async function addFiles(input, group) {
+    const files = Array.from(input.files || []).filter((file) => file.type.startsWith("image/"));
+    input.value = "";
+    if (!files.length) return;
+    showToast(`正在处理 ${files.length} 张照片…`);
+    for (const file of files) {
+      try {
+        state.draft[group].push(await compressImage(file));
+      } catch {
+        showToast(`无法读取“${file.name}”`);
+      }
+    }
+    renderPhotoGroups();
+    scheduleSave();
+    showToast("照片已添加");
+  }
+
+  async function compressImage(file) {
+    const rawDataUrl = await readFileAsDataUrl(file);
+    const image = await loadImage(rawDataUrl);
+    const maxDimension = 2000;
+    const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+    const width = Math.max(1, Math.round(image.naturalWidth * scale));
+    const height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d", { alpha: false });
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, width, height);
+    context.drawImage(image, 0, 0, width, height);
+    return {
+      id: createId(),
+      dataUrl: canvas.toDataURL("image/jpeg", 0.86),
+      width,
+      height,
+      caption: "",
+      originalName: file.name || "照片.jpg",
+      createdAt: Date.now(),
+    };
+  }
+
+  function renderAll() {
+    elements.recordDate.value = state.recordDate;
+    renderPhotoGroups();
+    renderEntryList();
+    updateMeta();
+    updateFormMode();
+  }
+
+  function renderPhotoGroups() {
+    renderPhotoGroup("patientPhotos", elements.patientPhotoGrid, elements.patientPhotoEmpty, "患者照片");
+    renderPhotoGroup("medicationPhotos", elements.medicationPhotoGrid, elements.medicationPhotoEmpty, "用药照片");
+    elements.patientPhotoCount.textContent = `${state.draft.patientPhotos.length} 张`;
+    elements.medicationPhotoCount.textContent = `${state.draft.medicationPhotos.length} 张`;
+    updateOwnerLabels();
+  }
+
+  function updateOwnerLabels() {
+    const recorder = state.draft.recordist.trim() || "未填写";
+    elements.patientPhotoOwner.textContent = `患者照片记录者：${recorder}`;
+    elements.medicationOwner.textContent = `用药记录者：${recorder}`;
+  }
+
+  function renderPhotoGroup(group, grid, empty, label) {
+    const photos = state.draft[group];
+    empty.hidden = photos.length > 0;
+    grid.innerHTML = photos.map((photo, index) => `
+      <figure class="photo-card" data-media-group="${group}" data-photo-id="${escapeAttr(photo.id)}">
+        <span class="photo-index">${index + 1}</span>
+        <img src="${escapeAttr(photo.dataUrl)}" alt="${label} ${index + 1}">
+        <div class="photo-actions">
+          <button type="button" data-action="left" ${index === 0 ? "disabled" : ""}>←</button>
+          <button type="button" data-action="right" ${index === photos.length - 1 ? "disabled" : ""}>→</button>
+          <button type="button" data-action="rotate">↻</button>
+          <button type="button" data-action="delete">×</button>
+        </div>
+        <input class="photo-caption" type="text" data-caption-id="${escapeAttr(photo.id)}"
+               data-media-group="${group}" value="${escapeAttr(photo.caption || "")}" placeholder="照片说明">
+      </figure>`).join("");
+  }
+
+  async function handlePhotoAction(event) {
+    const button = event.target.closest("button[data-action]");
+    const card = event.target.closest("[data-photo-id]");
+    if (!button || !card) return;
+    const group = card.dataset.mediaGroup;
+    const photos = state.draft[group];
+    const index = photos.findIndex((photo) => photo.id === card.dataset.photoId);
+    if (index < 0) return;
+    const action = button.dataset.action;
+    if (action === "delete") photos.splice(index, 1);
+    else if (action === "left" && index > 0) [photos[index - 1], photos[index]] = [photos[index], photos[index - 1]];
+    else if (action === "right" && index < photos.length - 1) [photos[index], photos[index + 1]] = [photos[index + 1], photos[index]];
+    else if (action === "rotate") {
+      try {
+        photos[index] = await rotatePhoto(photos[index]);
+      } catch {
+        showToast("照片旋转失败");
+        return;
+      }
+    }
+    renderPhotoGroups();
+    scheduleSave();
+  }
+
+  async function rotatePhoto(photo) {
+    const image = await loadImage(photo.dataUrl);
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalHeight;
+    canvas.height = image.naturalWidth;
+    const context = canvas.getContext("2d", { alpha: false });
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.translate(canvas.width, 0);
+    context.rotate(Math.PI / 2);
+    context.drawImage(image, 0, 0);
+    return {
+      ...photo,
+      width: canvas.width,
+      height: canvas.height,
+      dataUrl: canvas.toDataURL("image/jpeg", 0.88),
+    };
+  }
+
+  function saveEntry() {
+    const name = state.draft.patientName.trim();
+    const recordist = state.draft.recordist.trim();
+    const diagnosis = getDiagnosis();
+    if (!name) {
+      showToast("请填写患者姓名");
+      elements.patientName.focus();
+      return;
+    }
+    if (!diagnosis) {
+      showToast("请选择诊断");
+      elements.diagnosis.focus();
+      return;
+    }
+    if (!recordist) {
+      showToast("请填写照片 / 用药记录者");
+      elements.recordist.focus();
+      return;
+    }
+    if (!state.draft.patientPhotos.length && !state.draft.medicationPhotos.length) {
+      showToast("请至少添加一张患者照片或用药照片");
+      return;
+    }
+
+    const entry = {
+      id: state.draft.editingId || createId(),
+      date: state.recordDate,
+      patientName: name,
+      recordist,
+      diagnosis,
+      patientPhotos: clonePhotos(state.draft.patientPhotos),
+      medicationPhotos: clonePhotos(state.draft.medicationPhotos),
+      createdAt: state.draft.editingId
+        ? state.entries.find((item) => item.id === state.draft.editingId)?.createdAt || Date.now()
+        : Date.now(),
+      updatedAt: Date.now(),
+    };
+    const existingIndex = state.entries.findIndex((item) => item.id === entry.id);
+    if (existingIndex >= 0) state.entries[existingIndex] = entry;
+    else state.entries.push(entry);
+    clearEntryForm();
+    renderAll();
+    saveDraft();
+    showToast(existingIndex >= 0 ? "患者记录已修改" : "已加入当天清单，请录入下一位患者");
+    elements.patientName.focus();
+  }
+
+  function clonePhotos(photos) {
+    return photos.map((photo) => ({
+      ...photo,
+      caption: photo.caption || "",
+    }));
+  }
+
+  function clearEntryForm() {
+    const recordist = state.draft.recordist || "";
+    state.draft = {
+      patientName: "",
+      recordist,
+      diagnosis: "",
+      otherDiagnosis: "",
+      patientPhotos: [],
+      medicationPhotos: [],
+      editingId: "",
+    };
+    elements.patientName.value = "";
+    elements.recordist.value = recordist;
+    elements.diagnosis.value = "";
+    elements.otherDiagnosis.value = "";
+    elements.otherDiagnosisField.hidden = true;
+  }
+
+  function renderEntryList() {
+    const entries = dayEntries();
+    elements.dayEntryCount.textContent = `${entries.length} 位`;
+    elements.entryListHint.textContent = entries.length
+      ? `${formatDate(state.recordDate)} 共 ${entries.length} 位患者`
+      : "每加入一位患者会显示在这里";
+    elements.entryList.innerHTML = entries.length ? entries.map((entry, index) => `
+      <article class="entry-item" data-entry-id="${escapeAttr(entry.id)}">
+        <div class="entry-number">${index + 1}</div>
+        <div class="entry-copy">
+          <strong>${escapeHtml(entry.patientName)} · ${escapeHtml(entry.diagnosis)}</strong>
+          <span>记录者：${escapeHtml(entry.recordist || "未填写")} · 患者照片 ${entry.patientPhotos.length} 张 · 用药照片 ${entry.medicationPhotos.length} 张</span>
+        </div>
+        <div class="entry-actions">
+          <button class="button button-small button-quiet" type="button" data-entry-action="edit">编辑</button>
+          <button class="button button-small button-danger" type="button" data-entry-action="delete">删除</button>
+        </div>
+      </article>`).join("") : '<div class="empty-state">当天还没有患者记录</div>';
+  }
+
+  function handleEntryAction(event) {
+    const button = event.target.closest("[data-entry-action]");
+    const item = event.target.closest("[data-entry-id]");
+    if (!button || !item) return;
+    const entry = state.entries.find((record) => record.id === item.dataset.entryId);
+    if (!entry) return;
+    if (button.dataset.entryAction === "edit") {
+      state.draft = {
+        patientName: entry.patientName,
+        recordist: entry.recordist || "",
+        diagnosis: knownDiagnosis(entry.diagnosis) ? entry.diagnosis : "其他",
+        otherDiagnosis: knownDiagnosis(entry.diagnosis) ? "" : entry.diagnosis,
+        patientPhotos: clonePhotos(entry.patientPhotos),
+        medicationPhotos: clonePhotos(entry.medicationPhotos),
+        editingId: entry.id,
+      };
+      elements.patientName.value = state.draft.patientName;
+      elements.recordist.value = state.draft.recordist;
+      elements.diagnosis.value = state.draft.diagnosis;
+      elements.otherDiagnosis.value = state.draft.otherDiagnosis;
+      elements.otherDiagnosisField.hidden = state.draft.diagnosis !== "其他";
+      renderPhotoGroups();
+      updateFormMode();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (!window.confirm(`删除“${entry.patientName} · ${entry.diagnosis}”这条记录吗？`)) return;
+    state.entries = state.entries.filter((record) => record.id !== entry.id);
+    if (state.draft.editingId === entry.id) clearEntryForm();
+    renderAll();
+    saveDraft();
+  }
+
+  function updateFormMode() {
+    const editing = Boolean(state.draft.editingId);
+    elements.entryFormTitle.textContent = editing ? "修改当前患者" : "把当前患者加入当天清单";
+    elements.saveEntryButton.textContent = editing ? "保存修改" : "加入当天清单";
+    elements.cancelEditButton.hidden = !editing;
+  }
+
+  function cancelEdit(showMessage) {
+    if (!state.draft.editingId) return;
+    clearEntryForm();
+    renderPhotoGroups();
+    updateFormMode();
+    if (showMessage) showToast("已取消修改");
+  }
+
+  function getDiagnosis() {
+    if (state.draft.diagnosis === "其他") return state.draft.otherDiagnosis.trim();
+    return state.draft.diagnosis.trim();
+  }
+
+  function knownDiagnosis(value) {
+    return [...elements.diagnosis.options].some((option) => option.value && option.value !== "其他" && option.value === value);
+  }
+
+  function dayEntries() {
+    return state.entries
+      .filter((entry) => entry.date === state.recordDate)
+      .sort((a, b) => a.createdAt - b.createdAt);
+  }
+
+  function updateMeta() {
+    const entries = dayEntries();
+    const patients = entries.reduce((sum, entry) => sum + entry.patientPhotos.length, 0);
+    const medications = entries.reduce((sum, entry) => sum + entry.medicationPhotos.length, 0);
+    elements.bottomStatus.textContent =
+      `${formatDate(state.recordDate)} · ${entries.length} 位患者 · 患者照片 ${patients} 张 · 用药照片 ${medications} 张`;
+  }
+
+  function syncForm() {
+    elements.recordDate.value = state.recordDate;
+    elements.patientName.value = state.draft.patientName || "";
+    elements.recordist.value = state.draft.recordist || "";
+    elements.diagnosis.value = state.draft.diagnosis || "";
+    elements.otherDiagnosis.value = state.draft.otherDiagnosis || "";
+    elements.otherDiagnosisField.hidden = elements.diagnosis.value !== "其他";
+  }
+
+  function scheduleSave() {
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(saveDraft, 500);
+  }
+
+  async function saveDraft(showMessage = false) {
+    state.updatedAt = new Date().toISOString();
+    try {
+      const db = await openDatabase();
+      await requestPromise(db.transaction(STORE, "readwrite").objectStore(STORE).put({
+        key: DRAFT_KEY,
+        data: JSON.parse(JSON.stringify(state)),
+        updatedAt: Date.now(),
+      }));
+      if (showMessage) showToast("当天清单已保存在本页");
+    } catch {
+      if (showMessage) showToast("草稿保存失败，请先导出当天 Word");
+    }
+  }
+
+  async function restoreDraft() {
+    try {
+      const db = await openDatabase();
+      const record = await requestPromise(db.transaction(STORE, "readonly").objectStore(STORE).get(DRAFT_KEY));
+      if (!record?.data) return;
+      state.recordDate = record.data.recordDate || localDateValue();
+      state.entries = Array.isArray(record.data.entries) ? record.data.entries : [];
+      if (record.data.draft) state.draft = { ...state.draft, ...record.data.draft };
+      state.createdAt = record.data.createdAt || state.createdAt;
+      state.updatedAt = record.data.updatedAt || state.updatedAt;
+    } catch {
+      // Start with a fresh daily list when storage is unavailable.
+    }
+  }
+
+  async function exportDayDocument() {
+    const entries = dayEntries();
+    if (!entries.length) {
+      showToast("当天还没有患者记录");
+      return;
+    }
+    if (!window.ClinicDocx) {
+      showToast("Word 导出组件尚未加载，请重新打开本页");
+      return;
+    }
+    const buttons = [elements.exportDayTop, elements.exportDayBottom];
+    buttons.forEach((button) => {
+      button.disabled = true;
+      button.textContent = "正在生成…";
+    });
+
+    try {
+      const images = [];
+      entries.forEach((entry) => {
+        entry.patientPhotos.forEach((photo, index) => {
+          images.push({
+            ...photo,
+            caption: `患者照片记录者：${entry.recordist} · 患者：${entry.patientName} · ${entry.diagnosis} · ${index + 1}`,
+          });
+        });
+        entry.medicationPhotos.forEach((photo, index) => {
+          images.push({
+            ...photo,
+            caption: `用药记录者：${entry.recordist} · 患者：${entry.patientName} · ${entry.diagnosis} · ${index + 1}`,
+          });
+        });
+      });
+
+      const paragraphs = [
+        {
+          runs: [{ text: `患者照片与用药照片记录  ${formatDate(state.recordDate)}` }],
+          size: 16,
+          bold: true,
+          after: 300,
+        },
+        ...entries.flatMap((entry, index) => [
+          {
+            runs: [{
+              text: `${index + 1}. 患者：${entry.patientName}　诊断：${entry.diagnosis}　患者照片 ${entry.patientPhotos.length} 张　用药照片 ${entry.medicationPhotos.length} 张`,
+              bold: true,
+            }],
+            size: 12,
+            after: 90,
+          },
+          {
+            runs: [{
+              text: `患者照片记录者：${entry.recordist}　用药记录者：${entry.recordist}`,
+              bold: true,
+            }],
+            size: 12,
+            after: 190,
+          },
+        ]),
+      ];
+      const pkg = {
+        schema: BATCH_SCHEMA,
+        version: 1,
+        recordDate: state.recordDate,
+        entries,
+        exportedAt: new Date().toISOString(),
+      };
+      const blob = await window.ClinicDocx.createDocx({
+        paragraphs,
+        images,
+        extraFiles: [{
+          name: "customXml/clinic-data.json",
+          data: JSON.stringify(pkg),
+        }],
+      });
+      const fileName = `患者照片 ${formatDate(state.recordDate)}.docx`;
+      downloadBlob(fileName, blob);
+      showToast("当天全部患者照片已合并为一个 Word");
+    } catch (error) {
+      console.error(error);
+      showToast("当天 Word 生成失败，请重试");
+    } finally {
+      elements.exportDayTop.disabled = false;
+      elements.exportDayTop.textContent = "导出当天 Word";
+      elements.exportDayBottom.disabled = false;
+      elements.exportDayBottom.textContent = "导出当天 Word";
+    }
+  }
+
+  function downloadBlob(fileName, blob) {
+    if (window.ClinicPlatform?.deliver) {
+      window.ClinicPlatform.deliver(fileName, blob);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function openDatabase() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "key" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    return dbPromise;
+  }
+
+  function requestPromise(request) {
+    return new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  function localDateValue() {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+
+  function formatDate(value) {
+    const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return match ? `${match[1]}.${match[2]}.${match[3]}` : String(value || "");
+  }
+
+  function createId() {
+    return globalThis.crypto?.randomUUID?.() || `id_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("图片无法读取"));
+      image.src = src;
+    });
+  }
+
+  function showToast(message) {
+    window.clearTimeout(toastTimer);
+    elements.toast.textContent = message;
+    elements.toast.classList.add("is-visible");
+    toastTimer = window.setTimeout(() => elements.toast.classList.remove("is-visible"), 2600);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function escapeAttr(value) {
+    return escapeHtml(value).replace(/`/g, "&#096;");
+  }
+})();
+</script>
+</body>
+</html>
