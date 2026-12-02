@@ -1495,7 +1495,7 @@ body.text-page .topbar {
       <div>
         <span class="eyebrow">离线工作台 1 / 3</span>
         <h2>问诊文字记录</h2>
-        <p>阴性体征已默认填入；点击阳性词组后会标红，只需手动删掉不符合的阴性文字。</p>
+        <p>未提及的词条默认按阴性模板填入。某栏没有添加红色阳性描述时，导出会自动使用该栏阴性模板。</p>
       </div>
     </div>
 
@@ -1563,7 +1563,7 @@ body.text-page .topbar {
       <div class="card-heading">
         <div>
           <h3>问诊内容</h3>
-          <span class="hint">阴性体征已预填；点阳性词组会加入红色内容。长按选中阴性文字即可删除，也可选中任意文字单独标红。</span>
+          <span class="hint">未提及的词条默认阴性；点阳性词组会加入红色内容。没有红色阳性的栏目会按阴性模板导出，长按选中文字可删除或单独标红。</span>
         </div>
       </div>
       <div class="format-bar" role="toolbar" aria-label="文字格式工具">
@@ -2166,17 +2166,28 @@ body.text-page .topbar {
   const PACKAGE_SCHEMA = "clinic-consultation/text";
   const RED = "#c62828";
   const INK = "#252522";
+  const DEFAULTS_VERSION = 2;
+  const LEGACY_DEFAULT_SECTIONS = {
+    cold: "不怕冷，不怕热，手脚正常，吃凉无不适",
+    sweat: "出汗正常",
+    head: "无口臭口干口苦口黏",
+    stool: "1 次/日，成形，不粘马桶，小便正常",
+    chest: "胸口无不适，腹部无不适",
+    diet: "饮水量正常，胃口饭量正常",
+    sleep: "睡眠正常",
+    menstruation: "",
+  };
 
   const SECTION_DEFINITIONS = [
     {
       key: "cold",
       label: "1. 寒热",
       placeholder: "点下方词组，或直接输入",
-      defaults: ["不怕冷", "不怕热", "手脚正常", "吃凉无不适"],
+      defaultText: "不怕冷，不怕热，手脚正常。不爱吃凉，吃凉无不适。",
       phrases: [
         ["不怕冷", "normal"], ["怕冷", "finding"], ["畏寒", "finding"],
         ["不怕热", "normal"], ["怕热", "finding"], ["手脚正常", "normal"],
-        ["手脚冰凉", "finding"], ["手脚发热", "finding"], ["不爱吃凉", "finding"],
+        ["手脚冰凉", "finding"], ["手脚发热", "finding"], ["不爱吃凉", "normal"],
         ["夏天空调开多少度", "normal"], ["吃凉无不适", "normal"],
       ],
     },
@@ -2184,7 +2195,7 @@ body.text-page .topbar {
       key: "sweat",
       label: "2. 问汗",
       placeholder: "点下方词组，或直接输入",
-      defaults: ["出汗正常"],
+      defaultText: "出汗正常，全身出汗。",
       phrases: [
         ["出汗正常", "normal"], ["少汗", "finding"], ["多汗", "finding"],
         ["夜间盗汗", "finding"], ["平时无汗", "finding"], ["全身出汗", "normal"],
@@ -2197,7 +2208,7 @@ body.text-page .topbar {
       key: "head",
       label: "3. 头面",
       placeholder: "点下方词组，或直接输入",
-      defaults: ["无口臭口干口苦口黏"],
+      defaultText: "无头晕头痛。无口臭口苦口干。",
       phrases: [
         ["无口臭口干口苦口黏", "normal"], ["头晕", "finding"],
         ["头痛", "finding"], ["口臭", "finding"], ["口干", "finding"],
@@ -2206,9 +2217,9 @@ body.text-page .topbar {
     },
     {
       key: "stool",
-      label: "4. 大小便",
+      label: "4. 大便",
       placeholder: "点下方词组，或直接输入",
-      defaults: ["1 次/日", "成形", "不粘马桶", "小便正常"],
+      defaultText: "1次/日，不粘马桶，成形。",
       phrases: [
         ["1 次/日", "normal"], ["2–3 次/日", "normal"], ["便秘", "finding"],
         ["2–3 日/次", "finding"], ["稀溏", "finding"], ["成形", "normal"],
@@ -2220,7 +2231,7 @@ body.text-page .topbar {
       key: "chest",
       label: "5. 胸腹",
       placeholder: "点下方词组，或直接输入",
-      defaults: ["胸口无不适", "腹部无不适"],
+      defaultText: "胸口无不适，腹部无不适。",
       phrases: [
         ["胸口无不适", "normal"], ["胸闷", "finding"], ["心慌", "finding"],
         ["腹部无不适", "normal"], ["腹胀", "finding"], ["腹痛", "finding"],
@@ -2231,7 +2242,7 @@ body.text-page .topbar {
       key: "diet",
       label: "6. 饮食",
       placeholder: "点下方词组，或直接输入",
-      defaults: ["饮水量正常", "胃口饭量正常"],
+      defaultText: "饮水量正常，喜温水，胃口饭量正常。",
       phrases: [
         ["饮水量正常", "normal"], ["饮水少", "finding"], ["饮水多", "finding"],
         ["喜温水", "normal"], ["喜凉水", "finding"], ["胃口饭量正常", "normal"],
@@ -2242,7 +2253,7 @@ body.text-page .topbar {
       key: "sleep",
       label: "7. 睡眠",
       placeholder: "点下方词组，或直接输入",
-      defaults: ["睡眠正常"],
+      defaultText: "睡眠正常。",
       phrases: [
         ["睡眠正常", "normal"], ["入睡困难", "finding"], ["易醒", "finding"],
         ["多梦", "finding"], ["早醒", "finding"],
@@ -2252,6 +2263,7 @@ body.text-page .topbar {
       key: "menstruation",
       label: "8. 月经",
       placeholder: "点下方词组，或直接输入",
+      defaultText: "规律。",
       phrases: [
         ["月经规律", "normal"], ["经期正常", "normal"], ["痛经", "finding"],
         ["量少", "finding"], ["量多", "finding"], ["提前", "finding"],
@@ -2262,7 +2274,7 @@ body.text-page .topbar {
   ];
 
   function defaultSectionHtml(section) {
-    return (section.defaults || []).join("，");
+    return section.defaultText || "";
   }
 
   function createDefaultSections() {
@@ -2352,7 +2364,7 @@ body.text-page .topbar {
         <div class="section-head">
           <span class="section-title">${escapeHtml(section.label)}</span>
           <span style="display:flex;align-items:center;gap:7px;">
-            <span class="section-count">${section.defaults?.length ? "阴性已预填 · 阳性标红" : "点词组加入 · 点红字切换"}</span>
+            <span class="section-count">${section.defaultText ? "未提及默认阴性 · 阳性标红" : "点词组加入 · 点红字切换"}</span>
             <button class="button button-small button-quiet" type="button" data-clear-section="${section.key}">清空</button>
           </span>
         </div>
@@ -2553,7 +2565,9 @@ body.text-page .topbar {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved?.schema === PACKAGE_SCHEMA) {
-        hydrateFromPackage(saved, { seedDefaults: !saved.defaultsVersion });
+        hydrateFromPackage(saved, {
+          seedDefaults: Number(saved.defaultsVersion || 0) < DEFAULTS_VERSION,
+        });
       }
     } catch {
       // Start a fresh record when local draft is unavailable.
@@ -2576,12 +2590,16 @@ body.text-page .topbar {
     SECTION_DEFINITIONS.forEach((section) => {
       const found = incoming.find((item) => item.key === section.key);
       let html = found?.html || "";
-      if (!html && options.seedDefaults) html = defaultSectionHtml(section);
+      if (options.seedDefaults) {
+        if (!html || html === LEGACY_DEFAULT_SECTIONS[section.key]) {
+          html = defaultSectionHtml(section);
+        }
+      }
       state.sections[section.key] = html;
     });
   }
 
-  function toPackage() {
+  function toPackage(options = {}) {
     SECTION_DEFINITIONS.forEach((section) => {
       const editor = elements.sectionList.querySelector(`[data-editor-key="${section.key}"]`);
       if (editor) state.sections[section.key] = sanitizeEditorHtml(editor.innerHTML);
@@ -2589,7 +2607,7 @@ body.text-page .topbar {
     return {
       schema: PACKAGE_SCHEMA,
       version: 2,
-      defaultsVersion: 1,
+      defaultsVersion: DEFAULTS_VERSION,
       patient: {
         name: state.patientName.trim(),
         number: state.patientNumber.trim(),
@@ -2600,7 +2618,10 @@ body.text-page .topbar {
         needsPhotos: state.needsPhotos,
       },
       sections: SECTION_DEFINITIONS.map((section) => {
-        const html = state.sections[section.key] || "";
+        const sourceHtml = state.sections[section.key] || "";
+        const html = options.applyNegativeDefaults && !hasRedText(sourceHtml)
+          ? defaultSectionHtml(section)
+          : sourceHtml;
         return {
           key: section.key,
           label: section.label,
@@ -2625,7 +2646,7 @@ body.text-page .topbar {
       return;
     }
     saveDraft();
-    const pkg = toPackage();
+    const pkg = toPackage({ applyNegativeDefaults: true });
     const buttons = [elements.exportTextTop, elements.exportTextBottom];
     buttons.forEach((button) => {
       button.disabled = true;
@@ -2872,6 +2893,10 @@ body.text-page .topbar {
     const div = document.createElement("div");
     div.innerHTML = sanitizeEditorHtml(html);
     return div.textContent.replace(/\u00a0/g, " ").trim();
+  }
+
+  function hasRedText(html) {
+    return parseRichHtml(html).some((run) => isRed(run.color));
   }
 
   function localDateValue() {

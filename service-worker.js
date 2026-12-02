@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "clinic-record-pages-v6";
+const CACHE_NAME = "clinic-record-pages-v8";
 const ASSETS = [
   "./",
   "./index.html",
