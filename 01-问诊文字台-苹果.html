@@ -1495,7 +1495,7 @@ body.text-page .topbar {
       <div>
         <span class="eyebrow">离线工作台 1 / 3</span>
         <h2>问诊文字记录</h2>
-        <p>未提及的词条默认按阴性模板填入。某栏没有添加红色阳性描述时，导出会自动使用该栏阴性模板。</p>
+        <p>问诊框只显示你主动填写的阳性描述。某栏没有红色阳性时，导出会自动按图片模板补上该栏阴性描述。</p>
       </div>
     </div>
 
@@ -1563,7 +1563,7 @@ body.text-page .topbar {
       <div class="card-heading">
         <div>
           <h3>问诊内容</h3>
-          <span class="hint">未提及的词条默认阴性；点阳性词组会加入红色内容。没有红色阳性的栏目会按阴性模板导出，长按选中文字可删除或单独标红。</span>
+          <span class="hint">点阳性词组加入红色内容；未提及的阴性描述不显示在框里，只会在没有红色阳性的栏目导出时自动补上。</span>
         </div>
       </div>
       <div class="format-bar" role="toolbar" aria-label="文字格式工具">
@@ -2166,17 +2166,7 @@ body.text-page .topbar {
   const PACKAGE_SCHEMA = "clinic-consultation/text";
   const RED = "#c62828";
   const INK = "#252522";
-  const DEFAULTS_VERSION = 2;
-  const LEGACY_DEFAULT_SECTIONS = {
-    cold: "不怕冷，不怕热，手脚正常，吃凉无不适",
-    sweat: "出汗正常",
-    head: "无口臭口干口苦口黏",
-    stool: "1 次/日，成形，不粘马桶，小便正常",
-    chest: "胸口无不适，腹部无不适",
-    diet: "饮水量正常，胃口饭量正常",
-    sleep: "睡眠正常",
-    menstruation: "",
-  };
+  const DEFAULTS_VERSION = 3;
 
   const SECTION_DEFINITIONS = [
     {
@@ -2277,9 +2267,19 @@ body.text-page .topbar {
     return section.defaultText || "";
   }
 
-  function createDefaultSections() {
+  function stripPrefilledDefaults(html) {
+    const redDescriptions = parseRichHtml(html || "")
+      .filter((run) => isRed(run.color) && run.text.trim())
+      .map((run) => run.text.trim());
+    if (!redDescriptions.length) return "";
+    return `${redDescriptions
+      .map((text) => `<span class="phrase-token" style="color: ${RED};">${escapeHtml(text)}</span>`)
+      .join("，")}，`;
+  }
+
+  function createEmptySections() {
     return Object.fromEntries(
-      SECTION_DEFINITIONS.map((section) => [section.key, defaultSectionHtml(section)]),
+      SECTION_DEFINITIONS.map((section) => [section.key, ""]),
     );
   }
 
@@ -2291,7 +2291,7 @@ body.text-page .topbar {
     recorder: "",
     chiefComplaint: "",
     needsPhotos: true,
-    sections: createDefaultSections(),
+    sections: createEmptySections(),
     extraNotes: "",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -2364,12 +2364,13 @@ body.text-page .topbar {
         <div class="section-head">
           <span class="section-title">${escapeHtml(section.label)}</span>
           <span style="display:flex;align-items:center;gap:7px;">
-            <span class="section-count">${section.defaultText ? "未提及默认阴性 · 阳性标红" : "点词组加入 · 点红字切换"}</span>
+            <span class="section-count">${section.defaultText ? "留空导出阴性 · 阳性标红" : "点词组加入 · 点红字切换"}</span>
             <button class="button button-small button-quiet" type="button" data-clear-section="${section.key}">清空</button>
           </span>
         </div>
         <div class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true"
-             data-editor-key="${section.key}" data-placeholder="${escapeHtml(section.placeholder)}"></div>
+             data-editor-key="${section.key}"
+             data-placeholder="${escapeHtml(section.defaultText ? "这里只填阳性描述；留空导出时自动使用阴性模板" : section.placeholder)}"></div>
         <div class="phrase-list">
           ${section.phrases.map(([text, tone]) => `
             <button class="phrase-button ${tone === "finding" ? "is-finding" : ""}"
@@ -2459,7 +2460,7 @@ body.text-page .topbar {
     }
 
     SECTION_DEFINITIONS.forEach((section) => {
-      state.sections[section.key] = state.sections[section.key] ?? defaultSectionHtml(section);
+      state.sections[section.key] = state.sections[section.key] ?? "";
       const editor = elements.sectionList.querySelector(`[data-editor-key="${section.key}"]`);
       editor.innerHTML = sanitizeEditorHtml(state.sections[section.key]);
       prepareTokens(editor);
@@ -2566,7 +2567,7 @@ body.text-page .topbar {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved?.schema === PACKAGE_SCHEMA) {
         hydrateFromPackage(saved, {
-          seedDefaults: Number(saved.defaultsVersion || 0) < DEFAULTS_VERSION,
+          stripPrefilledDefaults: Number(saved.defaultsVersion || 0) < DEFAULTS_VERSION,
         });
       }
     } catch {
@@ -2590,11 +2591,7 @@ body.text-page .topbar {
     SECTION_DEFINITIONS.forEach((section) => {
       const found = incoming.find((item) => item.key === section.key);
       let html = found?.html || "";
-      if (options.seedDefaults) {
-        if (!html || html === LEGACY_DEFAULT_SECTIONS[section.key]) {
-          html = defaultSectionHtml(section);
-        }
-      }
+      if (options.stripPrefilledDefaults) html = stripPrefilledDefaults(html);
       state.sections[section.key] = html;
     });
   }
@@ -2606,7 +2603,7 @@ body.text-page .topbar {
     });
     return {
       schema: PACKAGE_SCHEMA,
-      version: 2,
+      version: 3,
       defaultsVersion: DEFAULTS_VERSION,
       patient: {
         name: state.patientName.trim(),
@@ -2713,7 +2710,7 @@ body.text-page .topbar {
       recorder: "",
       chiefComplaint: "",
       needsPhotos: true,
-      sections: createDefaultSections(),
+      sections: createEmptySections(),
       extraNotes: "",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
