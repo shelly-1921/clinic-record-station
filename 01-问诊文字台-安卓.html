@@ -64,6 +64,52 @@ button {
   color: inherit;
 }
 
+.patient-number-bar {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) clamp(13px, 3vw, 38px) 8px;
+  border-bottom: 1px solid rgba(138, 111, 32, 0.2);
+  background: linear-gradient(90deg, #fff6c9 0%, #f4df78 50%, #fff6c9 100%);
+}
+
+.patient-number-bar label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #4c4019;
+  font-size: 12px;
+}
+
+.patient-number-bar label strong {
+  white-space: nowrap;
+}
+
+.patient-number-bar input {
+  width: min(190px, 44vw);
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid rgba(125, 99, 21, 0.38);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(255, 254, 244, 0.94);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.patient-number-bar input:focus {
+  border-color: #9d7d17;
+  box-shadow: 0 0 0 3px rgba(217, 184, 44, 0.2);
+}
+
+.patient-number-hint {
+  color: #75621d;
+  font-size: 10px;
+  opacity: 0.72;
+}
+
 .topbar {
   position: sticky;
   z-index: 30;
@@ -1117,6 +1163,27 @@ body.merge-page .bottom-bar {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  .patient-number-bar {
+    justify-content: flex-start;
+    gap: 7px;
+    padding: max(7px, env(safe-area-inset-top)) 13px 7px;
+  }
+
+  .patient-number-bar label {
+    flex: 1;
+    gap: 8px;
+  }
+
+  .patient-number-bar input {
+    width: min(128px, 38vw);
+    min-height: 38px;
+    font-size: 16px;
+  }
+
+  .patient-number-hint {
+    display: none;
+  }
+
   .topbar {
     min-height: 64px;
     padding: 9px 13px;
@@ -1314,6 +1381,14 @@ body {
 </style>
 </head>
 <body class="text-page">
+  <div class="patient-number-bar">
+    <label for="patientNumber">
+      <strong>患者是几号</strong>
+      <input id="patientNumber" type="text" inputmode="numeric" placeholder="填写患者号">
+    </label>
+    <span class="patient-number-hint">会自动保存在当前患者草稿中</span>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">文</span>
@@ -1332,7 +1407,7 @@ body {
       <div>
         <span class="eyebrow">离线工作台 1 / 3</span>
         <h2>问诊文字记录</h2>
-        <p>点击常用词组加入内容，不必逐字输入。异常词组默认标红，导出后得到一份可直接打开的 Word 问诊文档。</p>
+        <p>阴性体征已默认填入；点击阳性词组后会标红，只需手动删掉不符合的阴性文字。</p>
       </div>
     </div>
 
@@ -1400,7 +1475,7 @@ body {
       <div class="card-heading">
         <div>
           <h3>问诊内容</h3>
-          <span class="hint">先点词组加入；点已加入的词组可在红/黑之间切换。也可长按选中任意文字后使用“标红”。</span>
+          <span class="hint">阴性体征已预填；点阳性词组会加入红色内容。长按选中阴性文字即可删除，也可选中任意文字单独标红。</span>
         </div>
       </div>
       <div class="format-bar" role="toolbar" aria-label="文字格式工具">
@@ -1944,6 +2019,7 @@ body {
       key: "cold",
       label: "1. 寒热",
       placeholder: "点下方词组，或直接输入",
+      defaults: ["不怕冷", "不怕热", "手脚正常", "吃凉无不适"],
       phrases: [
         ["不怕冷", "normal"], ["怕冷", "finding"], ["畏寒", "finding"],
         ["不怕热", "normal"], ["怕热", "finding"], ["手脚正常", "normal"],
@@ -1955,6 +2031,7 @@ body {
       key: "sweat",
       label: "2. 问汗",
       placeholder: "点下方词组，或直接输入",
+      defaults: ["出汗正常"],
       phrases: [
         ["出汗正常", "normal"], ["少汗", "finding"], ["多汗", "finding"],
         ["夜间盗汗", "finding"], ["平时无汗", "finding"], ["全身出汗", "normal"],
@@ -1967,6 +2044,7 @@ body {
       key: "head",
       label: "3. 头面",
       placeholder: "点下方词组，或直接输入",
+      defaults: ["无口臭口干口苦口黏"],
       phrases: [
         ["无口臭口干口苦口黏", "normal"], ["头晕", "finding"],
         ["头痛", "finding"], ["口臭", "finding"], ["口干", "finding"],
@@ -1977,17 +2055,19 @@ body {
       key: "stool",
       label: "4. 大小便",
       placeholder: "点下方词组，或直接输入",
+      defaults: ["1 次/日", "成形", "不粘马桶", "小便正常"],
       phrases: [
         ["1 次/日", "normal"], ["2–3 次/日", "normal"], ["便秘", "finding"],
         ["2–3 日/次", "finding"], ["稀溏", "finding"], ["成形", "normal"],
         ["不粘马桶", "normal"], ["粘马桶", "finding"], ["小便黄", "finding"],
-        ["小便有泡沫", "finding"],
+        ["小便正常", "normal"], ["小便有泡沫", "finding"],
       ],
     },
     {
       key: "chest",
       label: "5. 胸腹",
       placeholder: "点下方词组，或直接输入",
+      defaults: ["胸口无不适", "腹部无不适"],
       phrases: [
         ["胸口无不适", "normal"], ["胸闷", "finding"], ["心慌", "finding"],
         ["腹部无不适", "normal"], ["腹胀", "finding"], ["腹痛", "finding"],
@@ -1998,6 +2078,7 @@ body {
       key: "diet",
       label: "6. 饮食",
       placeholder: "点下方词组，或直接输入",
+      defaults: ["饮水量正常", "胃口饭量正常"],
       phrases: [
         ["饮水量正常", "normal"], ["饮水少", "finding"], ["饮水多", "finding"],
         ["喜温水", "normal"], ["喜凉水", "finding"], ["胃口饭量正常", "normal"],
@@ -2008,6 +2089,7 @@ body {
       key: "sleep",
       label: "7. 睡眠",
       placeholder: "点下方词组，或直接输入",
+      defaults: ["睡眠正常"],
       phrases: [
         ["睡眠正常", "normal"], ["入睡困难", "finding"], ["易醒", "finding"],
         ["多梦", "finding"], ["早醒", "finding"],
@@ -2026,14 +2108,25 @@ body {
     },
   ];
 
+  function defaultSectionHtml(section) {
+    return (section.defaults || []).join("，");
+  }
+
+  function createDefaultSections() {
+    return Object.fromEntries(
+      SECTION_DEFINITIONS.map((section) => [section.key, defaultSectionHtml(section)]),
+    );
+  }
+
   const state = {
     patientName: "",
+    patientNumber: "",
     diagnosis: "",
     visitDate: localDateValue(),
     recorder: "",
     chiefComplaint: "",
     needsPhotos: true,
-    sections: {},
+    sections: createDefaultSections(),
     extraNotes: "",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -2060,7 +2153,7 @@ body {
     [
       "fileNameDisplay", "saveStatus", "bottomStatus",
       "importTextButton", "importTextInput", "newRecordButton",
-      "exportTextTop", "exportTextBottom", "saveDraftButton", "patientName",
+      "exportTextTop", "exportTextBottom", "saveDraftButton", "patientNumber", "patientName",
       "diagnosis", "visitDate", "recorder", "chiefComplaint", "needsPhotos",
       "sectionList", "activeEditorLabel", "extraNotes", "toast",
     ].forEach((id) => {
@@ -2069,7 +2162,7 @@ body {
   }
 
   function bindEvents() {
-    ["patientName", "diagnosis", "visitDate", "recorder", "chiefComplaint", "extraNotes"].forEach((id) => {
+    ["patientNumber", "patientName", "diagnosis", "visitDate", "recorder", "chiefComplaint", "extraNotes"].forEach((id) => {
       elements[id].addEventListener("input", () => {
         state[id] = elements[id].value;
         scheduleSave();
@@ -2106,7 +2199,7 @@ body {
         <div class="section-head">
           <span class="section-title">${escapeHtml(section.label)}</span>
           <span style="display:flex;align-items:center;gap:7px;">
-            <span class="section-count">点词组加入 · 点红字切换</span>
+            <span class="section-count">${section.defaults?.length ? "阴性已预填 · 阳性标红" : "点词组加入 · 点红字切换"}</span>
             <button class="button button-small button-quiet" type="button" data-clear-section="${section.key}">清空</button>
           </span>
         </div>
@@ -2201,7 +2294,7 @@ body {
     }
 
     SECTION_DEFINITIONS.forEach((section) => {
-      state.sections[section.key] = state.sections[section.key] || "";
+      state.sections[section.key] = state.sections[section.key] ?? defaultSectionHtml(section);
       const editor = elements.sectionList.querySelector(`[data-editor-key="${section.key}"]`);
       editor.innerHTML = sanitizeEditorHtml(state.sections[section.key]);
       prepareTokens(editor);
@@ -2260,6 +2353,7 @@ body {
   }
 
   function syncForm() {
+    elements.patientNumber.value = state.patientNumber || "";
     elements.patientName.value = state.patientName || "";
     elements.diagnosis.value = state.diagnosis || "";
     elements.visitDate.value = state.visitDate || localDateValue();
@@ -2271,8 +2365,9 @@ body {
   }
 
   function updateMeta() {
+    const number = patientNumberLabel(state.patientNumber);
     elements.bottomStatus.textContent =
-      `${state.patientName || "未命名患者"} · ${state.diagnosis || "未填诊断"} · ${state.needsPhotos ? "需要附照" : "不需要附照"}`;
+      `${number ? `${number} · ` : ""}${state.patientName || "未命名患者"} · ${state.diagnosis || "未填诊断"} · ${state.needsPhotos ? "需要附照" : "不需要附照"}`;
     updateFileNameDisplay();
   }
 
@@ -2304,14 +2399,17 @@ body {
   function restoreDraft() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved?.schema === PACKAGE_SCHEMA) hydrateFromPackage(saved);
+      if (saved?.schema === PACKAGE_SCHEMA) {
+        hydrateFromPackage(saved, { seedDefaults: !saved.defaultsVersion });
+      }
     } catch {
       // Start a fresh record when local draft is unavailable.
     }
   }
 
-  function hydrateFromPackage(pkg) {
+  function hydrateFromPackage(pkg, options = {}) {
     state.patientName = String(pkg.patient?.name || "");
+    state.patientNumber = String(pkg.patient?.number || pkg.patient?.patientNumber || "");
     state.diagnosis = String(pkg.patient?.diagnosis || "");
     state.visitDate = String(pkg.patient?.visitDate || localDateValue());
     state.recorder = String(pkg.patient?.recorder || "");
@@ -2324,7 +2422,9 @@ body {
     const incoming = Array.isArray(pkg.sections) ? pkg.sections : [];
     SECTION_DEFINITIONS.forEach((section) => {
       const found = incoming.find((item) => item.key === section.key);
-      state.sections[section.key] = found?.html || "";
+      let html = found?.html || "";
+      if (!html && options.seedDefaults) html = defaultSectionHtml(section);
+      state.sections[section.key] = html;
     });
   }
 
@@ -2335,9 +2435,11 @@ body {
     });
     return {
       schema: PACKAGE_SCHEMA,
-      version: 1,
+      version: 2,
+      defaultsVersion: 1,
       patient: {
         name: state.patientName.trim(),
+        number: state.patientNumber.trim(),
         diagnosis: state.diagnosis.trim(),
         visitDate: state.visitDate,
         recorder: state.recorder.trim(),
@@ -2430,13 +2532,14 @@ body {
   function startNewRecord() {
     if (!window.confirm("新建会替换当前本页草稿，已导出的 Word 不受影响。确定继续吗？")) return;
     Object.assign(state, {
+      patientNumber: "",
       patientName: "",
       diagnosis: "",
       visitDate: localDateValue(),
       recorder: "",
       chiefComplaint: "",
       needsPhotos: true,
-      sections: {},
+      sections: createDefaultSections(),
       extraNotes: "",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -2460,6 +2563,7 @@ body {
     const paragraphs = [];
     const patient = pkg.patient || {};
     const header = [
+      patientNumberLabel(patient.number),
       patient.name,
       patient.diagnosis,
       formatDate(patient.visitDate),
@@ -2569,6 +2673,12 @@ body {
   function formatDate(value) {
     const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
     return match ? `${match[1]}.${match[2]}.${match[3]}` : String(value || "");
+  }
+
+  function patientNumberLabel(value) {
+    const number = String(value || "").trim();
+    if (!number) return "";
+    return /(?:号|#)$/.test(number) ? number : `${number}号`;
   }
 
   function sanitizeEditorHtml(html) {
