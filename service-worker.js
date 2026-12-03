@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "clinic-record-pages-v10";
+const CACHE_NAME = "clinic-record-pages-v11";
 const ASSETS = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const ASSETS = [
   "./01-问诊文字台-苹果.html",
   "./02-患者照片台-苹果.html",
   "./03-问诊整合台-苹果.html",
+  "./manual-merge.html",
 ];
 
 self.addEventListener("install", (event) => {

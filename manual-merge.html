@@ -1,0 +1,2666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#78572c">
+  <title>手动整合台</title>
+  <style>
+    :root {
+  --ink: #272622;
+  --muted: #77736a;
+  --line: #ddd8ce;
+  --paper: #fffefa;
+  --canvas: #efede7;
+  --card: rgba(255, 255, 255, 0.8);
+  --wine: #8f4033;
+  --wine-dark: #713126;
+  --wine-soft: #f4e8e2;
+  --red: #c62828;
+  --green: #49745f;
+  --green-soft: #e8f1eb;
+  --amber: #9a6b28;
+  --amber-soft: #fbf3e4;
+  --blue: #426b88;
+  --blue-soft: #edf3f7;
+  --shadow: 0 12px 38px rgba(46, 39, 27, 0.08);
+  --on-accent: #fff;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 5% 0%, rgba(171, 137, 92, 0.13), transparent 29rem),
+    linear-gradient(135deg, #f2f0ea 0%, #eae7df 100%);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  color: inherit;
+}
+
+.patient-number-bar {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) clamp(13px, 3vw, 38px) 8px;
+  border-bottom: 1px solid rgba(138, 111, 32, 0.2);
+  background: linear-gradient(90deg, #fff6c9 0%, #f4df78 50%, #fff6c9 100%);
+}
+
+.patient-number-bar label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #4c4019;
+  font-size: 12px;
+}
+
+.patient-number-bar label strong {
+  white-space: nowrap;
+}
+
+.patient-number-bar input {
+  width: min(190px, 44vw);
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid rgba(125, 99, 21, 0.38);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(255, 254, 244, 0.94);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.patient-number-bar input:focus {
+  border-color: #9d7d17;
+  box-shadow: 0 0 0 3px rgba(217, 184, 44, 0.2);
+}
+
+.patient-number-hint {
+  color: #75621d;
+  font-size: 10px;
+  opacity: 0.72;
+}
+
+.topbar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px clamp(16px, 3vw, 38px);
+  border-bottom: 1px solid rgba(86, 72, 50, 0.12);
+  background: rgba(249, 247, 242, 0.95);
+  backdrop-filter: blur(16px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--wine);
+  color: var(--on-accent);
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 21px;
+}
+
+.brand h1,
+.brand p,
+.page-heading h2,
+.page-heading p,
+.card-heading h3 {
+  margin: 0;
+}
+
+.brand h1 {
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 19px;
+}
+
+.brand p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.layout {
+  display: grid;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  gap: 16px;
+  padding: 25px clamp(13px, 3vw, 36px) 100px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.page-heading h2 {
+  margin-top: 4px;
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 28px;
+}
+
+.page-heading p {
+  max-width: 590px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.eyebrow {
+  color: var(--wine);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.card {
+  padding: 20px;
+  border: 1px solid rgba(92, 79, 58, 0.13);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(53, 46, 35, 0.025);
+}
+
+.card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.card-heading h3 {
+  font-size: 14px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.button {
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 150ms ease;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.button-primary {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: var(--on-accent);
+}
+
+.button-primary:hover {
+  background: var(--wine-dark);
+}
+
+.button-quiet {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.button-danger {
+  border-color: #dfcbc5;
+  background: #fff6f3;
+  color: #8f3f32;
+}
+
+.button-small {
+  min-height: 33px;
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+.button-full {
+  width: 100%;
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #66625a;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.field textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.65;
+}
+
+.field input:focus,
+.field textarea:focus,
+.rich-editor:focus {
+  border-color: rgba(143, 64, 51, 0.62);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(143, 64, 51, 0.08);
+}
+
+.meta-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meta-box {
+  display: grid;
+  gap: 4px;
+  padding: 11px 12px;
+  border: 1px solid #e3ded3;
+  border-radius: 9px;
+  background: #f8f5ee;
+}
+
+.meta-box span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.meta-box strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-value {
+  color: var(--wine);
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: var(--wine-soft);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.toggle-row input {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  accent-color: var(--wine);
+}
+
+.format-bar {
+  position: sticky;
+  z-index: 10;
+  top: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+  padding: 7px;
+  border: 1px solid #e3ded3;
+  border-radius: 9px;
+  background: rgba(248, 245, 238, 0.96);
+  backdrop-filter: blur(10px);
+}
+
+.format-bar button {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.format-bar button:hover {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.format-bar .red-action {
+  color: var(--red);
+}
+
+.active-editor-label {
+  width: 100%;
+  padding: 2px 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.section-list {
+  display: grid;
+  gap: 12px;
+}
+
+.section-block {
+  padding: 15px;
+  border: 1px solid #e3ded4;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.section-count {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.rich-editor {
+  min-height: 57px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.72;
+}
+
+.rich-editor:empty::before {
+  color: #aaa69d;
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.phrase-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.phrase-button {
+  min-height: 31px;
+  padding: 5px 9px;
+  border: 1px solid #d8dfd9;
+  border-radius: 99px;
+  background: #f3f7f4;
+  color: #506257;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.phrase-button.is-finding {
+  border-color: #ead4cf;
+  background: #fff3ef;
+  color: #98483d;
+}
+
+.phrase-button:hover {
+  filter: brightness(0.98);
+  transform: translateY(-1px);
+}
+
+.custom-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.custom-entry input {
+  min-width: 0;
+  height: 34px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  outline: 0;
+  background: #fff;
+  font-size: 11px;
+}
+
+.custom-entry button {
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f7f4ed;
+  cursor: pointer;
+  color: #5f5b52;
+  font-size: 10px;
+}
+
+.custom-entry button.is-finding {
+  border-color: #ead4cf;
+  background: #fff3ef;
+  color: var(--red);
+}
+
+.phrase-token {
+  display: inline;
+  border-bottom: 1px dotted rgba(74, 74, 68, 0.35);
+  cursor: pointer;
+}
+
+.phrase-token[style*="#c62828"],
+.phrase-token[style*="rgb(198, 40, 40)"] {
+  color: var(--red);
+}
+
+.note-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--wine);
+  background: var(--wine-soft);
+  color: #74645d;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.file-drop {
+  position: relative;
+  display: grid;
+  min-height: 115px;
+  place-items: center;
+  padding: 18px;
+  border: 1px dashed #cdc6b8;
+  border-radius: 11px;
+  background: #f8f5ee;
+  color: var(--muted);
+  text-align: center;
+}
+
+.file-drop.is-over {
+  border-color: var(--wine);
+  background: var(--wine-soft);
+}
+
+.file-drop strong,
+.file-drop span {
+  display: block;
+}
+
+.file-drop strong {
+  margin-bottom: 4px;
+  color: #5d5951;
+  font-size: 12px;
+}
+
+.file-drop span {
+  font-size: 10px;
+}
+
+.upload-input {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip: rect(0 0 0 0);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.photo-owner-line {
+  margin: 2px 0 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--wine);
+  background: var(--wine-soft);
+  color: var(--wine-dark);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.photo-card {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: #f3f1ec;
+}
+
+.photo-card .photo-index {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(28, 27, 24, 0.78);
+  color: #fff;
+  font-size: 9px;
+}
+
+.photo-card .photo-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 5px;
+}
+
+.photo-card .photo-actions button {
+  min-height: 28px;
+  border: 0;
+  border-radius: 5px;
+  background: #f5f2eb;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.photo-caption {
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  outline: 0;
+  background: #fff;
+  font-size: 10px;
+}
+
+.bottom-bar {
+  position: fixed;
+  z-index: 40;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px max(14px, calc((100vw - 1180px) / 2 + 36px));
+  border-top: 1px solid rgba(86, 72, 50, 0.15);
+  background: rgba(250, 248, 244, 0.96);
+  backdrop-filter: blur(14px);
+}
+
+.bottom-status {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.bottom-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 100;
+  bottom: 76px;
+  left: 50%;
+  max-width: calc(100vw - 30px);
+  padding: 10px 15px;
+  border-radius: 8px;
+  background: #292823;
+  color: #fff;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+  transition: 180ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.notice {
+  padding: 10px 12px;
+  border: 1px solid #eadcbf;
+  border-radius: 8px;
+  background: var(--amber-soft);
+  color: #75613e;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.case-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.photo-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.photo-mini-grid:empty {
+  display: none;
+}
+
+.photo-mini {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  min-height: 68px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f5f2eb;
+}
+
+.photo-mini img {
+  display: block;
+  width: 100%;
+  height: 78px;
+  object-fit: cover;
+}
+
+.photo-mini span {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: rgba(28, 27, 24, 0.76);
+  color: #fff;
+  font-size: 8px;
+}
+
+.import-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.package-box {
+  display: grid;
+  gap: 5px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #faf8f3;
+}
+
+.package-box strong {
+  font-size: 11px;
+}
+
+.package-box span {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.case-list {
+  display: grid;
+  gap: 9px;
+}
+
+.case-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.case-item.is-selected {
+  border-color: rgba(143, 64, 51, 0.55);
+  background: #fffaf7;
+  box-shadow: 0 0 0 2px rgba(143, 64, 51, 0.07);
+}
+
+.case-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.case-copy strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-copy span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 99px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.status-waiting {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.status-ready {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.empty-state {
+  padding: 22px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.library-list {
+  display: grid;
+  gap: 8px;
+}
+
+.library-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.library-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.library-copy strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-copy span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.library-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.entry-list {
+  display: grid;
+  gap: 8px;
+}
+
+.entry-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.entry-number {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--wine-soft);
+  color: var(--wine);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.entry-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.entry-copy strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-copy span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.entry-actions {
+  display: flex;
+  gap: 5px;
+}
+
+@media (max-width: 520px) {
+  .entry-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .entry-actions {
+    grid-column: 1 / -1;
+  }
+
+  .entry-actions .button {
+    flex: 1;
+  }
+}
+
+.paper-wrap {
+  overflow: auto;
+  padding: 12px;
+  border-radius: 11px;
+  background: #e7e3da;
+}
+
+.paper {
+  width: min(100%, 794px);
+  min-height: 920px;
+  margin: 0 auto;
+  padding: 60px 65px 70px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-family: "SimSun", "Songti SC", "Microsoft YaHei", serif;
+  color: #292929;
+}
+
+body.text-page {
+  --ink: #332c16;
+  --muted: #756b4b;
+  --line: #e5dab3;
+  --paper: #fffdf2;
+  --card: rgba(255, 253, 240, 0.84);
+  --wine: #e4c63f;
+  --wine-dark: #c3a525;
+  --wine-soft: #fff6c9;
+  --green: #7b6b24;
+  --green-soft: #f5f0d5;
+  --on-accent: #312808;
+  background:
+    radial-gradient(circle at 7% 0%, rgba(242, 210, 75, 0.27), transparent 30rem),
+    linear-gradient(135deg, #fffef8 0%, #f5edca 100%);
+}
+
+body.text-page .topbar {
+  background: rgba(255, 252, 235, 0.95);
+}
+
+body.text-page .bottom-bar {
+  background: rgba(255, 251, 233, 0.96);
+}
+
+body.photo-page {
+  --ink: #163538;
+  --muted: #5f7778;
+  --line: #c9e4e2;
+  --paper: #fbffff;
+  --card: rgba(249, 255, 254, 0.84);
+  --wine: #68c8c1;
+  --wine-dark: #45aaa4;
+  --wine-soft: #e4f8f6;
+  --green: #388a84;
+  --green-soft: #e6f7f4;
+  --on-accent: #123735;
+  background:
+    radial-gradient(circle at 7% 0%, rgba(117, 218, 210, 0.24), transparent 30rem),
+    linear-gradient(135deg, #f9fffe 0%, #dcf3f1 100%);
+}
+
+body.photo-page .topbar {
+  background: rgba(245, 255, 254, 0.95);
+}
+
+body.photo-page .bottom-bar {
+  background: rgba(243, 255, 253, 0.96);
+}
+
+body.merge-page {
+  --ink: #342a1a;
+  --muted: #77694f;
+  --line: #dfd0b8;
+  --paper: #fffaf1;
+  --card: rgba(255, 250, 240, 0.84);
+  --wine: #78572c;
+  --wine-dark: #5f431f;
+  --wine-soft: #efe2cb;
+  --green: #6e6235;
+  --green-soft: #efefdb;
+  --on-accent: #fff9ee;
+  background:
+    radial-gradient(circle at 7% 0%, rgba(142, 103, 42, 0.2), transparent 30rem),
+    linear-gradient(135deg, #fbf6ec 0%, #e9dfcd 100%);
+}
+
+body.merge-page .topbar {
+  background: rgba(251, 246, 237, 0.95);
+}
+
+body.merge-page .bottom-bar {
+  background: rgba(249, 243, 232, 0.96);
+}
+
+.paper-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 28px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.paper-chief {
+  margin: 0 0 28px;
+  color: var(--red);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.preview-section {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 22px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.preview-section-label {
+  font-weight: 500;
+}
+
+.preview-section-value {
+  min-height: 24px;
+  word-break: break-word;
+}
+
+.preview-section-value:empty::before {
+  color: #aaa79f;
+  content: "—";
+}
+
+.appendix {
+  margin-top: 34px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.appendix h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+.appendix-group + .appendix-group {
+  margin-top: 26px;
+}
+
+.appendix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.appendix-photo {
+  margin: 0;
+}
+
+.appendix-photo img {
+  display: block;
+  width: 100%;
+  max-height: 390px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  background: #f5f3ee;
+}
+
+.appendix-photo figcaption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .patient-number-bar {
+    justify-content: flex-start;
+    gap: 7px;
+    padding: max(7px, env(safe-area-inset-top)) 13px 7px;
+  }
+
+  .patient-number-bar label {
+    flex: 1;
+    gap: 8px;
+  }
+
+  .patient-number-bar input {
+    width: min(128px, 38vw);
+    min-height: 38px;
+    font-size: 16px;
+  }
+
+  .patient-number-hint {
+    display: none;
+  }
+
+  .topbar {
+    min-height: 64px;
+    padding: 9px 13px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+  }
+
+  .brand p,
+  .top-actions .button-quiet,
+  .top-actions .button-danger {
+    display: none;
+  }
+
+  .top-actions .button {
+    min-height: 36px;
+    padding: 7px 11px;
+  }
+
+  .layout {
+    gap: 11px;
+    padding: 17px 11px 95px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-heading h2 {
+    font-size: 24px;
+  }
+
+  .card {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+
+  .input-grid,
+  .meta-strip,
+  .import-row {
+    grid-template-columns: 1fr;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    font-size: 16px;
+  }
+
+  .format-bar {
+    top: 64px;
+  }
+
+  .section-block {
+    padding: 13px 11px;
+  }
+
+  .rich-editor {
+    font-size: 15px;
+  }
+
+  .phrase-button {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-card img {
+    height: 130px;
+  }
+
+  .bottom-bar {
+    padding: 8px 11px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-status {
+    display: none;
+  }
+
+  .bottom-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr 1.4fr;
+  }
+
+  .bottom-actions .button {
+    min-height: 45px;
+  }
+
+  .paper-wrap {
+    margin: 0 -3px;
+    padding: 7px;
+  }
+
+  .paper {
+    min-height: 760px;
+    padding: 31px 23px 45px;
+  }
+
+  .paper-header,
+  .paper-chief,
+  .preview-section {
+    font-size: 13px;
+  }
+
+  .preview-section {
+    grid-template-columns: 73px minmax(0, 1fr);
+    margin-bottom: 18px;
+  }
+
+  .appendix-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .topbar,
+  .page-heading,
+  .bottom-bar,
+  .toast,
+  .no-print {
+    display: none !important;
+  }
+
+  .layout {
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .paper-wrap {
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+  }
+
+  .paper {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 22mm 20mm;
+    box-shadow: none;
+  }
+
+  .appendix {
+    break-before: page;
+  }
+
+  .appendix-photo {
+    break-inside: avoid;
+  }
+}
+
+
+    .manual-intro {
+      display: grid;
+      gap: 8px;
+    }
+
+    .manual-pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .manual-slot {
+      display: grid;
+      min-height: 190px;
+      align-content: start;
+      gap: 12px;
+      padding: 17px;
+      border: 1px dashed #cdbf9f;
+      border-radius: 13px;
+      background: rgba(255, 252, 243, 0.78);
+    }
+
+    .manual-slot.is-loaded {
+      border-style: solid;
+      border-color: #b69b69;
+      background: rgba(255, 249, 232, 0.95);
+    }
+
+    .manual-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .manual-step {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--wine);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .manual-slot h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .manual-slot p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .manual-file-summary {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(106, 80, 37, 0.07);
+      font-size: 11px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .manual-file-summary strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .manual-select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid #cfc0a1;
+      border-radius: 10px;
+      background: #fffdf7;
+      color: var(--ink);
+    }
+
+    .manual-pair-note {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-left: 3px solid #78572c;
+      border-radius: 8px;
+      background: #f1e5d0;
+      color: #584326;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .manual-match-status {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: #eef5ef;
+      color: #355b43;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .manual-match-status.is-warning {
+      background: #fff1e8;
+      color: #8a462c;
+    }
+
+    .manual-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .manual-photo {
+      margin: 0;
+      padding: 5px;
+      border: 1px solid #dfd1b7;
+      border-radius: 9px;
+      background: #fffaf0;
+    }
+
+    .manual-photo img {
+      display: block;
+      width: 100%;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #eee;
+    }
+
+    .manual-photo figcaption {
+      padding-top: 4px;
+      color: var(--muted);
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .manual-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .manual-pair-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .manual-slot {
+        min-height: 0;
+        padding: 14px;
+      }
+
+      .manual-photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body class="merge-page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">合</span>
+      <div>
+        <h1>手动整合台</h1>
+        <p>你自己选对应患者 · 一键生成最终 Word</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="button button-primary" id="generateTop" type="button" disabled>生成最终 Word</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="page-heading">
+      <div>
+        <span class="eyebrow">独立网页 · 手动对应</span>
+        <h2>把对应好的两份 Word 合成一份</h2>
+        <p>这里不自动配对。你先选择一份问诊文字 Word，再选择照片 Word 中对应的患者即可。</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-heading">
+        <div>
+          <h3>选择这一位患者的两份资料</h3>
+          <span class="hint">文字 Word 一次选一份；照片 Word 里面有多位患者时，由你手动选择</span>
+        </div>
+      </div>
+
+      <div class="manual-pair-grid">
+        <article class="manual-slot" id="textSlot">
+          <div class="manual-slot-head">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <span class="manual-step">1</span>
+              <h3>问诊文字 Word</h3>
+            </div>
+            <span class="status-badge status-waiting" id="textStatus">未选择</span>
+          </div>
+          <p>选择问诊文字平台导出的这一位患者 Word。</p>
+          <button class="button button-primary button-small" id="chooseTextButton" type="button">选择问诊文字 Word</button>
+          <input class="upload-input" id="textInput" type="file" accept=".docx,.json">
+          <div class="manual-file-summary" id="textSummary">尚未选择文字 Word</div>
+        </article>
+
+        <article class="manual-slot" id="photoSlot">
+          <div class="manual-slot-head">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <span class="manual-step">2</span>
+              <h3>患者照片 Word</h3>
+            </div>
+            <span class="status-badge status-waiting" id="photoStatus">未选择</span>
+          </div>
+          <p>选择照片平台导出的 Word；如果里面有几位患者，请手动选择这一位。</p>
+          <button class="button button-primary button-small" id="choosePhotoButton" type="button">选择照片 Word</button>
+          <input class="upload-input" id="photoInput" type="file" accept=".docx,.json">
+          <select class="manual-select" id="photoChoice" aria-label="选择对应的照片记录" hidden></select>
+          <div class="manual-file-summary" id="photoSummary">尚未选择照片 Word</div>
+        </article>
+      </div>
+
+      <div class="manual-pair-note">
+        这一页不会替你判断姓名或诊断是否相同。请先在外面把患者对应关系整理好，再在这里为每一位患者选择正确的一份文字 Word 和一个照片记录。
+      </div>
+
+      <div class="manual-match-status" id="matchStatus">等待选择两份资料</div>
+    </section>
+
+    <section class="card" id="resultCard" hidden>
+      <div class="card-heading">
+        <div>
+          <h3 id="resultTitle">当前患者</h3>
+          <span class="hint" id="resultMeta"></span>
+        </div>
+        <span class="status-badge status-ready">可以生成</span>
+      </div>
+      <div id="resultNotice" class="notice" hidden></div>
+      <div class="manual-photo-grid" id="photoPreview"></div>
+      <div class="manual-actions">
+        <button class="button button-primary" id="generateButton" type="button">生成并下载最终 Word</button>
+        <button class="button button-quiet" id="clearPairButton" type="button">清空，整合下一位</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-heading">
+        <div>
+          <h3>使用顺序</h3>
+          <span class="hint">每次只处理一位患者，避免不同患者互相串在一起</span>
+        </div>
+      </div>
+      <div class="preview-section">
+        <div class="preview-section-value">
+          1. 在上方选择这位患者的问诊文字 Word。<br>
+          2. 选择当天照片 Word，并在下拉框里手动选中这位患者。<br>
+          3. 核对姓名、诊断和照片后，点击“生成并下载最终 Word”。<br>
+          4. 点击“清空，整合下一位”，继续处理下一位患者。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <span class="bottom-status" id="bottomStatus">等待选择两份资料</span>
+    <div class="bottom-actions">
+      <button class="button button-quiet" id="clearPairBottom" type="button">清空本组</button>
+      <button class="button button-primary" id="generateBottom" type="button" disabled>生成并下载</button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>(function (global) {
+  "use strict";
+
+  const encoder = new TextEncoder();
+  const crcTable = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n += 1) {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) {
+        c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      }
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i += 1) {
+      crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function escapeXml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function dosDateTime(date = new Date()) {
+    const year = Math.max(1980, date.getFullYear());
+    return {
+      time: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+      date: ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate(),
+    };
+  }
+
+  function concatBytes(parts) {
+    const length = parts.reduce((sum, part) => sum + part.length, 0);
+    const result = new Uint8Array(length);
+    let offset = 0;
+    for (const part of parts) {
+      result.set(part, offset);
+      offset += part.length;
+    }
+    return result;
+  }
+
+  function u16(value) {
+    return new Uint8Array([value & 0xff, (value >>> 8) & 0xff]);
+  }
+
+  function u32(value) {
+    const number = value >>> 0;
+    return new Uint8Array([
+      number & 0xff,
+      (number >>> 8) & 0xff,
+      (number >>> 16) & 0xff,
+      (number >>> 24) & 0xff,
+    ]);
+  }
+
+  function makeZip(files) {
+    const stamp = dosDateTime();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const name = encoder.encode(file.name);
+      const data = file.data instanceof Uint8Array ? file.data : encoder.encode(file.data);
+      const checksum = crc32(data);
+      const localHeader = concatBytes([
+        u32(0x04034b50),
+        u16(20),
+        u16(0x0800),
+        u16(0),
+        u16(stamp.time),
+        u16(stamp.date),
+        u32(checksum),
+        u32(data.length),
+        u32(data.length),
+        u16(name.length),
+        u16(0),
+        name,
+      ]);
+      localParts.push(localHeader, data);
+
+      const centralHeader = concatBytes([
+        u32(0x02014b50),
+        u16(20),
+        u16(20),
+        u16(0x0800),
+        u16(0),
+        u16(stamp.time),
+        u16(stamp.date),
+        u32(checksum),
+        u32(data.length),
+        u32(data.length),
+        u16(name.length),
+        u16(0),
+        u16(0),
+        u16(0),
+        u16(0),
+        u32(0),
+        u32(offset),
+        name,
+      ]);
+      centralParts.push(centralHeader);
+      offset += localHeader.length + data.length;
+    }
+
+    const central = concatBytes(centralParts);
+    const end = concatBytes([
+      u32(0x06054b50),
+      u16(0),
+      u16(0),
+      u16(files.length),
+      u16(files.length),
+      u32(central.length),
+      u32(offset),
+      u16(0),
+    ]);
+    return concatBytes([...localParts, central, end]);
+  }
+
+  function runXml(run, defaults = {}) {
+    const text = String(run.text ?? "");
+    if (!text) return "";
+    const pieces = text.split("\n");
+    const bold = run.bold ?? defaults.bold;
+    const color = run.color ?? defaults.color;
+    const size = run.size ?? defaults.size;
+    const font = run.font ?? defaults.font;
+    const properties = [];
+
+    if (font) {
+      properties.push(
+        `<w:rFonts w:ascii="${escapeXml(font)}" w:hAnsi="${escapeXml(font)}" w:eastAsia="${escapeXml(font)}"/>`,
+      );
+    }
+    if (bold) properties.push("<w:b/>");
+    if (color) properties.push(`<w:color w:val="${escapeXml(color.replace("#", "").toUpperCase())}"/>`);
+    if (size) properties.push(`<w:sz w:val="${Math.round(size * 2)}"/><w:szCs w:val="${Math.round(size * 2)}"/>`);
+
+    return pieces
+      .map((piece, index) => {
+        const breakXml = index > 0 ? "<w:r><w:br/></w:r>" : "";
+        return `${breakXml}<w:r><w:rPr>${properties.join("")}</w:rPr><w:t xml:space="preserve">${escapeXml(piece)}</w:t></w:r>`;
+      })
+      .join("");
+  }
+
+  function paragraphXml(paragraph) {
+    const paragraphs = [];
+    const runs = paragraph.runs?.length ? paragraph.runs : [{ text: paragraph.text || "" }];
+    const text = runs.map((run) => run.text || "").join("");
+    const splitRuns = [];
+
+    runs.forEach((run) => {
+      const value = String(run.text ?? "");
+      const pieces = value.split("\n");
+      pieces.forEach((piece, index) => {
+        if (index > 0) splitRuns.push({ ...run, text: "\n" });
+        if (piece) splitRuns.push({ ...run, text: piece });
+      });
+    });
+
+    const groups = [[]];
+    splitRuns.forEach((run) => {
+      if (run.text === "\n") {
+        groups.push([]);
+      } else {
+        groups[groups.length - 1].push(run);
+      }
+    });
+
+    groups.forEach((group, index) => {
+      if (!group.length && groups.length > 1 && index < groups.length - 1) {
+        groups[index + 1].unshift({ text: "" });
+      }
+    });
+
+    groups.forEach((group, index) => {
+      const properties = [];
+      const line = Math.round((paragraph.line || 1.5) * 240);
+      properties.push(`<w:line w:val="${line}" w:lineRule="auto"/>`);
+      properties.push(`<w:spacing w:before="${paragraph.before || 0}" w:after="${paragraph.after ?? 160}"/>`);
+      if (paragraph.align) properties.push(`<w:jc w:val="${paragraph.align}"/>`);
+      if (paragraph.indentLeft) properties.push(`<w:ind w:left="${paragraph.indentLeft}"/>`);
+      if (paragraph.keepNext) properties.push("<w:keepNext/>");
+
+      const content = group.map((run) => runXml(run, {
+        bold: paragraph.bold,
+        color: paragraph.color,
+        size: paragraph.size || 11,
+        font: paragraph.font || "宋体",
+      })).join("");
+
+      paragraphs.push(`<w:p><w:pPr>${properties.join("")}</w:pPr>${content}</w:p>`);
+    });
+
+    if (!runs.some((run) => run.text) && !text) {
+      paragraphs.push(
+        `<w:p><w:pPr><w:spacing w:after="${paragraph.after ?? 160}"/></w:pPr></w:p>`,
+      );
+    }
+
+    return paragraphs.join("");
+  }
+
+  function imageParagraphXml(image, relationId, index, dimensions) {
+    const cx = Math.round(dimensions.width * 360000);
+    const cy = Math.round(dimensions.height * 360000);
+    const id = index + 10;
+    return `
+      <w:p>
+        <w:pPr><w:jc w:val="center"/><w:spacing w:before="120" w:after="80"/></w:pPr>
+        <w:r>
+          <w:drawing>
+            <wp:inline distT="0" distB="0" distL="0" distR="0">
+              <wp:extent cx="${cx}" cy="${cy}"/>
+              <wp:docPr id="${id}" name="问诊照片 ${index + 1}"/>
+              <wp:cNvGraphicFramePr>
+                <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+              </wp:cNvGraphicFramePr>
+              <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                  <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                    <pic:nvPicPr>
+                      <pic:cNvPr id="${id}" name="问诊照片 ${index + 1}"/>
+                      <pic:cNvPicPr/>
+                    </pic:nvPicPr>
+                    <pic:blipFill>
+                      <a:blip r:embed="${relationId}"/>
+                      <a:stretch><a:fillRect/></a:stretch>
+                    </pic:blipFill>
+                    <pic:spPr>
+                      <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
+                      <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                    </pic:spPr>
+                  </pic:pic>
+                </a:graphicData>
+              </a:graphic>
+            </wp:inline>
+          </w:drawing>
+        </w:r>
+      </w:p>`;
+  }
+
+  function fitImage(image) {
+    const maxWidth = 16;
+    const maxHeight = 21;
+    let width = Number(image.width) || 1;
+    let height = Number(image.height) || 1;
+    const scale = Math.min(maxWidth / width, maxHeight / height, 1);
+    width *= scale;
+    height *= scale;
+    return { width, height };
+  }
+
+  function dataUrlBytes(dataUrl) {
+    const match = /^data:[^;]+;base64,(.*)$/.exec(dataUrl);
+    if (!match) throw new Error("照片格式无法读取");
+    const binary = atob(match[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  async function createDocx(options) {
+    const paragraphs = options.paragraphs || [];
+    const images = options.images || [];
+    const extraFiles = options.extraFiles || [];
+    const files = [];
+    const relationships = [
+      '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+    ];
+
+    const imageParagraphs = [];
+    images.forEach((image, index) => {
+      const relationId = `rIdImage${index + 1}`;
+      relationships.push(
+        `<Relationship Id="${relationId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${index + 1}.jpeg"/>`,
+      );
+      imageParagraphs.push(imageParagraphXml(image, relationId, index, fitImage(image)));
+      imageParagraphs.push(
+        paragraphXml({
+          runs: [{ text: image.caption || `附照 ${index + 1}` }],
+          align: "center",
+          size: 9,
+          color: "777777",
+          after: 220,
+        }),
+      );
+      files.push({
+        name: `word/media/image${index + 1}.jpeg`,
+        data: dataUrlBytes(image.dataUrl),
+      });
+    });
+
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      <w:document
+        xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+        <w:body>
+          ${paragraphs.map(paragraphXml).join("")}
+          ${images.length ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : ""}
+          ${imageParagraphs.join("")}
+          <w:sectPr>
+            <w:pgSz w:w="11906" w:h="16838"/>
+            <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/>
+          </w:sectPr>
+        </w:body>
+      </w:document>`;
+
+    files.unshift(
+      {
+        name: "[Content_Types].xml",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+            <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+            <Default Extension="xml" ContentType="application/xml"/>
+            <Default Extension="jpeg" ContentType="image/jpeg"/>
+            <Default Extension="json" ContentType="application/json"/>
+            <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+            <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+          </Types>`,
+      },
+      {
+        name: "_rels/.rels",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+            <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+          </Relationships>`,
+      },
+      {
+        name: "word/_rels/document.xml.rels",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+            ${relationships.join("")}
+          </Relationships>`,
+      },
+      {
+        name: "word/styles.xml",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+            <w:docDefaults>
+              <w:rPrDefault>
+                <w:rPr>
+                  <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="宋体"/>
+                  <w:sz w:val="22"/>
+                  <w:szCs w:val="22"/>
+                </w:rPr>
+              </w:rPrDefault>
+            </w:docDefaults>
+            <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+              <w:name w:val="Normal"/>
+              <w:qFormat/>
+            </w:style>
+          </w:styles>`,
+      },
+      { name: "word/document.xml", data: documentXml },
+    );
+
+    for (const file of extraFiles) {
+      if (!file?.name || file.data == null) continue;
+      files.push({
+        name: String(file.name).replace(/^\/+/, ""),
+        data: file.data instanceof Uint8Array ? file.data : encoder.encode(String(file.data)),
+      });
+    }
+
+    const zip = makeZip(files);
+    return new Blob([zip], {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+  }
+
+  global.ClinicDocx = {
+    createDocx,
+    escapeXml,
+    _makeZip: makeZip,
+  };
+})(window);
+</script>
+  <script>(function (global) {
+  "use strict";
+
+  const decoder = new TextDecoder("utf-8");
+
+  async function readPackage(file) {
+    if (!file) throw new Error("没有选择文件");
+    if (file.size > 60 * 1024 * 1024) throw new Error("文档超过 60 MB，请减少照片后重试");
+    if (/\.json$/i.test(file.name || "")) {
+      return JSON.parse(await file.text());
+    }
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    if (!isZip(bytes)) throw new Error("请选择文字台或照片台导出的 Word 文档");
+    const entries = await readStoredZip(bytes);
+    const dataPart = entries.get("customXml/clinic-data.json");
+    if (!dataPart) {
+      throw new Error("这份 Word 不是由离线工作台导出的，未找到病例数据");
+    }
+    return JSON.parse(decoder.decode(dataPart));
+  }
+
+  function isZip(bytes) {
+    return bytes.length >= 4 &&
+      bytes[0] === 0x50 && bytes[1] === 0x4b &&
+      bytes[2] === 0x03 && bytes[3] === 0x04;
+  }
+
+  async function readStoredZip(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const eocd = findEndOfCentralDirectory(view);
+    if (eocd < 0) throw new Error("Word 文档结构无法读取");
+    const fileCount = view.getUint16(eocd + 10, true);
+    let offset = view.getUint32(eocd + 16, true);
+    const entries = new Map();
+
+    for (let index = 0; index < fileCount; index += 1) {
+      if (view.getUint32(offset, true) !== 0x02014b50) {
+        throw new Error("Word 文档目录结构损坏");
+      }
+      const compression = view.getUint16(offset + 10, true);
+      const compressedSize = view.getUint32(offset + 20, true);
+      const nameLength = view.getUint16(offset + 28, true);
+      const extraLength = view.getUint16(offset + 30, true);
+      const commentLength = view.getUint16(offset + 32, true);
+      const localOffset = view.getUint32(offset + 42, true);
+      const nameStart = offset + 46;
+      const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength));
+
+      if (view.getUint32(localOffset, true) !== 0x04034b50) {
+        throw new Error("Word 文档文件头损坏");
+      }
+      const localNameLength = view.getUint16(localOffset + 26, true);
+      const localExtraLength = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+      const compressed = bytes.subarray(dataStart, dataStart + compressedSize);
+
+      if (compression === 0) {
+        entries.set(name, compressed);
+      } else if (compression === 8 && "DecompressionStream" in global) {
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        entries.set(name, new Uint8Array(await new Response(stream).arrayBuffer()));
+      } else {
+        throw new Error("这份 Word 已被重新压缩保存，请重新使用文字台或照片台导出的原文件");
+      }
+      offset = nameStart + nameLength + extraLength + commentLength;
+    }
+    return entries;
+  }
+
+  function findEndOfCentralDirectory(view) {
+    const minimum = Math.max(0, view.byteLength - 65557);
+    for (let index = view.byteLength - 22; index >= minimum; index -= 1) {
+      if (view.getUint32(index, true) === 0x06054b50) return index;
+    }
+    return -1;
+  }
+
+  global.ClinicPackage = {
+    read: readPackage,
+  };
+})(window);
+
+(function () {
+  "use strict";
+
+  const TEXT_SCHEMA = "clinic-consultation/text";
+  const PHOTO_SCHEMA = "clinic-consultation/photos";
+  const PHOTO_BATCH_SCHEMA = "clinic-consultation/photos-batch";
+
+  const state = {
+    textPackage: null,
+    photoEntries: [],
+    selectedPhotoIndex: -1,
+  };
+
+  let toastTimer = null;
+  const elements = {};
+
+  document.addEventListener("DOMContentLoaded", init);
+
+  function init() {
+    cacheElements();
+    bindEvents();
+    render();
+  }
+
+  function cacheElements() {
+    [
+      "textSlot", "textStatus", "chooseTextButton", "textInput", "textSummary",
+      "photoSlot", "photoStatus", "choosePhotoButton", "photoInput", "photoChoice",
+      "photoSummary", "matchStatus", "resultCard", "resultTitle", "resultMeta",
+      "resultNotice", "photoPreview", "generateTop", "generateButton", "generateBottom",
+      "clearPairButton", "clearPairBottom", "bottomStatus", "toast",
+    ].forEach((id) => {
+      elements[id] = document.getElementById(id);
+    });
+  }
+
+  function bindEvents() {
+    elements.chooseTextButton.addEventListener("click", () => elements.textInput.click());
+    elements.choosePhotoButton.addEventListener("click", () => elements.photoInput.click());
+    elements.textInput.addEventListener("change", () => loadTextFile(elements.textInput.files?.[0]));
+    elements.photoInput.addEventListener("change", () => loadPhotoFile(elements.photoInput.files?.[0]));
+    elements.photoChoice.addEventListener("change", () => {
+      state.selectedPhotoIndex = Number(elements.photoChoice.value);
+      render();
+    });
+    elements.generateTop.addEventListener("click", generateDocument);
+    elements.generateButton.addEventListener("click", generateDocument);
+    elements.generateBottom.addEventListener("click", generateDocument);
+    elements.clearPairButton.addEventListener("click", clearPair);
+    elements.clearPairBottom.addEventListener("click", clearPair);
+    bindDropzone(elements.textSlot, elements.textInput, loadTextFile);
+    bindDropzone(elements.photoSlot, elements.photoInput, loadPhotoFile);
+  }
+
+  function bindDropzone(zone, input, loader) {
+    ["dragenter", "dragover"].forEach((name) => {
+      zone.addEventListener(name, (event) => {
+        event.preventDefault();
+        zone.classList.add("is-over");
+      });
+    });
+    ["dragleave", "drop"].forEach((name) => {
+      zone.addEventListener(name, (event) => {
+        event.preventDefault();
+        zone.classList.remove("is-over");
+      });
+    });
+    zone.addEventListener("drop", (event) => loader(event.dataTransfer?.files?.[0]));
+    zone.addEventListener("click", (event) => {
+      if (event.target.closest("button, select, input")) return;
+      input.click();
+    });
+  }
+
+  async function loadTextFile(file) {
+    if (!file) return;
+    try {
+      const pkg = await window.ClinicPackage.read(file);
+      if (pkg?.schema !== TEXT_SCHEMA || !Array.isArray(pkg.sections)) {
+        throw new Error("这不是问诊文字平台导出的 Word");
+      }
+      state.textPackage = pkg;
+      render();
+      showToast(`已选择文字记录：${pkg.patient?.name || "未填姓名"}`);
+    } catch (error) {
+      showToast(error.message || "文字 Word 无法读取");
+    } finally {
+      elements.textInput.value = "";
+    }
+  }
+
+  async function loadPhotoFile(file) {
+    if (!file) return;
+    try {
+      const pkg = await window.ClinicPackage.read(file);
+      const entries = normalizePhotoEntries(pkg);
+      if (!entries.length) throw new Error("照片 Word 中没有找到患者照片记录");
+      state.photoEntries = entries;
+      state.selectedPhotoIndex = entries.length === 1 ? 0 : -1;
+      render();
+      showToast(entries.length > 1 ? "照片 Word 已读取，请手动选择对应患者" : "照片记录已选择");
+    } catch (error) {
+      showToast(error.message || "照片 Word 无法读取");
+    } finally {
+      elements.photoInput.value = "";
+    }
+  }
+
+  function normalizePhotoEntries(pkg) {
+    if (pkg?.schema === PHOTO_SCHEMA) return [normalizePhotoEntry(pkg)];
+    if (pkg?.schema === PHOTO_BATCH_SCHEMA && Array.isArray(pkg.entries)) {
+      return pkg.entries.map((entry) => normalizePhotoEntry(entry, pkg.recordDate));
+    }
+    return [];
+  }
+
+  function normalizePhotoEntry(entry, fallbackDate = "") {
+    return {
+      patientName: String(entry?.patientName || entry?.patient?.name || ""),
+      diagnosis: String(entry?.diagnosis || entry?.patient?.diagnosis || ""),
+      visitDate: normalizeDateKey(entry?.date || entry?.visitDate || fallbackDate),
+      recordist: String(entry?.recordist || entry?.recorder || ""),
+      patientPhotos: Array.isArray(entry?.patientPhotos)
+        ? entry.patientPhotos
+        : Array.isArray(entry?.photos) ? entry.photos : [],
+      medicationPhotos: Array.isArray(entry?.medicationPhotos) ? entry.medicationPhotos : [],
+    };
+  }
+
+  function render() {
+    const patient = state.textPackage?.patient || {};
+    const selectedPhoto = selectedPhotoRecord();
+    const textLoaded = Boolean(state.textPackage);
+    const photosLoaded = state.photoEntries.length > 0;
+
+    elements.textSlot.classList.toggle("is-loaded", textLoaded);
+    elements.photoSlot.classList.toggle("is-loaded", photosLoaded);
+    elements.textStatus.textContent = textLoaded ? "已选择" : "未选择";
+    elements.textStatus.className = `status-badge ${textLoaded ? "status-ready" : "status-waiting"}`;
+    elements.photoStatus.textContent = selectedPhoto ? "已选择" : photosLoaded ? "请选择患者" : "未选择";
+    elements.photoStatus.className = `status-badge ${selectedPhoto ? "status-ready" : "status-waiting"}`;
+
+    elements.textSummary.innerHTML = textLoaded ? `
+      <strong>${escapeHtml(patient.name || "未填姓名")} · ${escapeHtml(patient.diagnosis || "未填诊断")}</strong>
+      ${escapeHtml(formatDate(patient.visitDate) || "未填日期")} · 记录者：${escapeHtml(patient.recorder || "未填")}
+      ${patient.chiefComplaint ? `<br>${escapeHtml(patient.chiefComplaint)}` : ""}
+    ` : "尚未选择文字 Word";
+
+    renderPhotoChoice();
+    if (photosLoaded) {
+      elements.photoSummary.innerHTML = selectedPhoto ? `
+        <strong>${escapeHtml(selectedPhoto.patientName || "未填姓名")} · ${escapeHtml(selectedPhoto.diagnosis || "未填诊断")}</strong>
+        ${escapeHtml(formatDate(selectedPhoto.visitDate) || "未填日期")} ·
+        患者照片 ${selectedPhoto.patientPhotos.length} 张 · 用药照片 ${selectedPhoto.medicationPhotos.length} 张 ·
+        记录者：${escapeHtml(selectedPhoto.recordist || "未填")}
+      ` : `照片 Word 中读取到 ${state.photoEntries.length} 位患者，请在上方下拉框中手动选择这一位。`;
+    } else {
+      elements.photoSummary.textContent = "尚未选择照片 Word";
+    }
+
+    const photoCount = selectedPhoto
+      ? selectedPhoto.patientPhotos.length + selectedPhoto.medicationPhotos.length
+      : 0;
+    const needsPhotos = patient.needsPhotos !== false;
+    const canGenerate = Boolean(
+      state.textPackage &&
+      (!needsPhotos || (selectedPhoto && photoCount > 0))
+    );
+    [
+      elements.generateTop,
+      elements.generateButton,
+      elements.generateBottom,
+    ].forEach((button) => {
+      if (button) button.disabled = !canGenerate;
+    });
+
+    elements.resultCard.hidden = !textLoaded;
+    if (textLoaded) {
+      elements.resultTitle.textContent = patient.name || "当前患者";
+      elements.resultMeta.textContent = [
+        patient.diagnosis || "未填诊断",
+        formatDate(patient.visitDate),
+        patient.recorder ? `文字记录者：${patient.recorder}` : "",
+        selectedPhoto ? `照片记录者：${selectedPhoto.recordist || "未填"}` : "",
+      ].filter(Boolean).join(" · ");
+    }
+
+    renderPhotoPreview(selectedPhoto);
+    renderMatchStatus(patient, selectedPhoto, canGenerate);
+    elements.bottomStatus.textContent = canGenerate
+      ? "两份资料已选好，可以生成最终 Word"
+      : needsPhotos
+        ? "请选择文字 Word 和对应患者的照片记录"
+        : "请选择问诊文字 Word";
+  }
+
+  function renderPhotoChoice() {
+    const showChoice = state.photoEntries.length > 1;
+    elements.photoChoice.hidden = !showChoice;
+    if (!showChoice) {
+      elements.photoChoice.innerHTML = "";
+      return;
+    }
+    elements.photoChoice.innerHTML = [
+      `<option value="-1" ${state.selectedPhotoIndex < 0 ? "selected" : ""} disabled>请选择对应的照片患者</option>`,
+      ...state.photoEntries.map((entry, index) => `
+        <option value="${index}" ${state.selectedPhotoIndex === index ? "selected" : ""}>
+          ${escapeHtml(`${index + 1}. ${entry.patientName || "未填姓名"} · ${entry.diagnosis || "未填诊断"} · ${formatDate(entry.visitDate) || "未填日期"}`)}
+        </option>`),
+    ].join("");
+  }
+
+  function selectedPhotoRecord() {
+    return state.photoEntries[state.selectedPhotoIndex] || null;
+  }
+
+  function renderPhotoPreview(photoRecord) {
+    const photos = [
+      ...(photoRecord?.patientPhotos || []).map((photo, index) => ({
+        photo,
+        label: `患者照片 ${index + 1}`,
+      })),
+      ...(photoRecord?.medicationPhotos || []).map((photo, index) => ({
+        photo,
+        label: `用药照片 ${index + 1}`,
+      })),
+    ];
+    elements.photoPreview.innerHTML = photos.map(({ photo, label }) => `
+      <figure class="manual-photo">
+        <img src="${escapeAttr(photo.dataUrl)}" alt="${escapeAttr(label)}">
+        <figcaption>${escapeHtml(label)}</figcaption>
+      </figure>`).join("");
+  }
+
+  function renderMatchStatus(patient, photoRecord, canGenerate) {
+    if (!state.textPackage) {
+      elements.matchStatus.className = "manual-match-status";
+      elements.matchStatus.textContent = "等待选择问诊文字 Word";
+      elements.resultNotice.hidden = true;
+      return;
+    }
+    if (!photoRecord) {
+      elements.matchStatus.className = "manual-match-status is-warning";
+      elements.matchStatus.textContent = patient.needsPhotos === false
+        ? "这位患者不需要附照，现在可以直接生成文字病历。"
+        : "文字 Word 已选好，请继续选择对应患者的照片记录。";
+      elements.resultNotice.hidden = true;
+      return;
+    }
+    const differences = [];
+    if (normalizeText(patient.name) !== normalizeText(photoRecord.patientName)) {
+      differences.push(`姓名不同：文字为“${patient.name || "未填"}”，照片为“${photoRecord.patientName || "未填"}”`);
+    }
+    if (normalizeText(patient.diagnosis) !== normalizeText(photoRecord.diagnosis)) {
+      differences.push(`诊断不同：文字为“${patient.diagnosis || "未填"}”，照片为“${photoRecord.diagnosis || "未填"}”`);
+    }
+    if (normalizeDateKey(patient.visitDate) !== normalizeDateKey(photoRecord.visitDate)) {
+      differences.push(`日期不同：文字为“${formatDate(patient.visitDate) || "未填"}”，照片为“${formatDate(photoRecord.visitDate) || "未填"}”`);
+    }
+    elements.matchStatus.className = `manual-match-status ${differences.length ? "is-warning" : ""}`;
+    elements.matchStatus.textContent = canGenerate
+      ? differences.length
+        ? "两份资料已选择，但患者信息不完全一致，请核对后再生成。"
+        : "文字和照片资料已选好，可以生成最终 Word。"
+      : patient.needsPhotos === false
+        ? "这位患者不需要附照，现在可以直接生成文字病历。"
+        : "所选照片记录中没有可用照片，请重新选择。";
+    elements.resultNotice.hidden = !differences.length;
+    elements.resultNotice.innerHTML = differences.map((text) => `<div>${escapeHtml(text)}</div>`).join("");
+  }
+
+  async function generateDocument() {
+    const text = state.textPackage;
+    const photo = selectedPhotoRecord();
+    const patient = text?.patient || {};
+    if (!text) {
+      showToast("请先选择问诊文字 Word");
+      return;
+    }
+    if (patient.needsPhotos !== false && !photo) {
+      showToast("请先选择对应患者的照片记录");
+      return;
+    }
+    if (!window.ClinicDocx) {
+      showToast("Word 组件没有加载，请重新打开本页");
+      return;
+    }
+
+    const buttons = [elements.generateTop, elements.generateButton, elements.generateBottom];
+    buttons.forEach((button) => {
+      button.disabled = true;
+      button.dataset.oldText = button.textContent;
+      button.textContent = "正在生成…";
+    });
+    try {
+      const { blob, fileName } = await buildFinalDocument(text, photo);
+      downloadBlob(fileName, blob);
+      showToast("最终 Word 已生成并开始下载");
+    } catch (error) {
+      console.error(error);
+      showToast("最终 Word 生成失败，请重试");
+    } finally {
+      buttons.forEach((button) => {
+        button.textContent = button.dataset.oldText || "生成最终 Word";
+      });
+      render();
+    }
+  }
+
+  async function buildFinalDocument(text, photo) {
+    const patient = text.patient || {};
+    const patientName = patient.name || photo?.patientName || "未填写姓名";
+    const photoRecorder = photo?.recordist || "未填写记录者";
+    const images = [
+      ...(photo?.patientPhotos || []).map((image, index) => ({
+        ...image,
+        caption: `患者照片记录者：${photoRecorder} · 患者：${patientName} · ${index + 1}`,
+      })),
+      ...(photo?.medicationPhotos || []).map((image, index) => ({
+        ...image,
+        caption: `用药记录者：${photoRecorder} · 患者：${patientName} · ${index + 1}`,
+      })),
+    ];
+    const blob = await window.ClinicDocx.createDocx({
+      paragraphs: buildParagraphs(text),
+      images: images.map((image) => ({
+        dataUrl: image.dataUrl,
+        width: image.width,
+        height: image.height,
+        caption: image.caption,
+      })),
+    });
+    const fileName = [
+      patient.name || "未命名患者",
+      (patient.diagnosis || patient.chiefComplaint || "问诊记录").slice(0, 30),
+      formatDate(patient.visitDate),
+    ].filter(Boolean).join(" ").replace(/[\\/:*?"<>|]/g, "_");
+    return { blob, fileName: `${fileName}.docx` };
+  }
+
+  function buildParagraphs(text) {
+    const paragraphs = [];
+    const patient = text.patient || {};
+    const header = [
+      patientNumber(patient.number),
+      patient.name,
+      patient.diagnosis,
+      formatDate(patient.visitDate),
+      patient.recorder,
+    ].filter(Boolean);
+    paragraphs.push({
+      runs: [{ text: header.join("  ") }],
+      size: 13,
+      bold: true,
+      after: 300,
+      line: 1.45,
+    });
+    if (patient.chiefComplaint) {
+      paragraphs.push({
+        runs: [{ text: patient.chiefComplaint }],
+        size: 15,
+        bold: true,
+        color: "#c62828",
+        after: 320,
+        line: 1.5,
+      });
+    }
+    for (const section of text.sections || []) {
+      const runs = parseRichHtml(section.html || "");
+      if (!runs.length) runs.push({ text: "—", color: "#999999" });
+      paragraphs.push({
+        runs: [{ text: `${section.label || section.key}：`, bold: true }, ...runs],
+        size: 11,
+        after: 180,
+        line: 1.6,
+      });
+    }
+    if (text.extraNotes) {
+      paragraphs.push({
+        runs: [{ text: "补充记录", bold: true }],
+        size: 11,
+        before: 240,
+        after: 100,
+      });
+      paragraphs.push({
+        runs: [{ text: text.extraNotes }],
+        size: 11,
+        after: 160,
+        line: 1.7,
+      });
+    }
+    return paragraphs;
+  }
+
+  function patientNumber(value) {
+    const number = String(value || "").trim();
+    if (!number) return "";
+    return /(?:号|#)$/.test(number) ? number : `${number}号`;
+  }
+
+  function parseRichHtml(html) {
+    const root = document.createElement("div");
+    root.innerHTML = sanitizeRichHtml(html);
+    const runs = [];
+
+    function add(text, inherited) {
+      if (!text) return;
+      const previous = runs[runs.length - 1];
+      if (
+        previous &&
+        previous.text !== "\n" &&
+        Boolean(previous.bold) === Boolean(inherited.bold) &&
+        (previous.color || "") === (inherited.color || "")
+      ) {
+        previous.text += text;
+      } else {
+        runs.push({ text, bold: inherited.bold, color: inherited.color });
+      }
+    }
+
+    function colorOf(node, inheritedColor) {
+      const raw = node.getAttribute?.("color") || node.style?.color || "";
+      if (!raw) return inheritedColor;
+      const value = String(raw).toLowerCase();
+      const match = value.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+      if (!match) return /^#[0-9a-f]{6}$/i.test(value) ? value : inheritedColor;
+      const toHex = (number) => Number(number).toString(16).padStart(2, "0");
+      return `#${toHex(match[1])}${toHex(match[2])}${toHex(match[3])}`;
+    }
+
+    function lineBreak() {
+      if (runs.length && runs[runs.length - 1].text !== "\n") runs.push({ text: "\n" });
+    }
+
+    function walk(node, inherited, isRoot = false) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        add(node.nodeValue.replace(/\u00a0/g, " "), inherited);
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node.tagName === "BR") {
+        lineBreak();
+        return;
+      }
+      const block = ["DIV", "P"].includes(node.tagName);
+      if (block && !isRoot) lineBreak();
+      const next = {
+        bold: inherited.bold || ["B", "STRONG"].includes(node.tagName),
+        color: colorOf(node, inherited.color),
+      };
+      Array.from(node.childNodes).forEach((child) => walk(child, next));
+      if (block && !isRoot) lineBreak();
+    }
+
+    Array.from(root.childNodes).forEach((node) => walk(node, { bold: false, color: "" }, true));
+    while (runs[0]?.text === "\n") runs.shift();
+    while (runs[runs.length - 1]?.text === "\n") runs.pop();
+    return runs;
+  }
+
+  function sanitizeRichHtml(html) {
+    const source = document.createElement("div");
+    source.innerHTML = html || "";
+    const allowed = new Set(["DIV", "P", "BR", "B", "STRONG", "SPAN", "FONT", "U", "I"]);
+    function clean(parent) {
+      Array.from(parent.childNodes).forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) return;
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          node.remove();
+          return;
+        }
+        clean(node);
+        if (!allowed.has(node.tagName)) {
+          node.replaceWith(...Array.from(node.childNodes));
+          return;
+        }
+        Array.from(node.attributes).forEach((attribute) => {
+          const keep = ["SPAN", "FONT"].includes(node.tagName) &&
+            ["color", "style"].includes(attribute.name);
+          if (!keep) node.removeAttribute(attribute.name);
+        });
+        if (node.hasAttribute("style")) {
+          const color = node.style.color;
+          node.removeAttribute("style");
+          if (color) node.style.color = color;
+        }
+      });
+    }
+    clean(source);
+    return source.innerHTML.replace(/\u00a0/g, " ");
+  }
+
+  function clearPair() {
+    if (!state.textPackage && !state.photoEntries.length) return;
+    state.textPackage = null;
+    state.photoEntries = [];
+    state.selectedPhotoIndex = -1;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("已清空，可以整合下一位患者");
+  }
+
+  function normalizeText(value) {
+    return String(value || "").normalize("NFKC").replace(/\s+/g, "").trim();
+  }
+
+  function normalizeDateKey(value) {
+    const match = String(value || "").match(/(\d{4})[.\-/年](\d{1,2})[.\-/月](\d{1,2})/);
+    return match
+      ? `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`
+      : String(value || "").slice(0, 10);
+  }
+
+  function formatDate(value) {
+    const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return match ? `${match[1]}.${match[2]}.${match[3]}` : String(value || "");
+  }
+
+  function downloadBlob(fileName, blob) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function showToast(message) {
+    window.clearTimeout(toastTimer);
+    elements.toast.textContent = message;
+    elements.toast.classList.add("is-visible");
+    toastTimer = window.setTimeout(() => elements.toast.classList.remove("is-visible"), 2600);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function escapeAttr(value) {
+    return escapeHtml(value).replace(/`/g, "&#096;");
+  }
+})();
+</script>
+</body>
+</html>
