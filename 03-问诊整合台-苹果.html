@@ -64,6 +64,52 @@ button {
   color: inherit;
 }
 
+.patient-number-bar {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) clamp(13px, 3vw, 38px) 8px;
+  border-bottom: 1px solid rgba(138, 111, 32, 0.2);
+  background: linear-gradient(90deg, #fff6c9 0%, #f4df78 50%, #fff6c9 100%);
+}
+
+.patient-number-bar label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #4c4019;
+  font-size: 12px;
+}
+
+.patient-number-bar label strong {
+  white-space: nowrap;
+}
+
+.patient-number-bar input {
+  width: min(190px, 44vw);
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid rgba(125, 99, 21, 0.38);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(255, 254, 244, 0.94);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.patient-number-bar input:focus {
+  border-color: #9d7d17;
+  box-shadow: 0 0 0 3px rgba(217, 184, 44, 0.2);
+}
+
+.patient-number-hint {
+  color: #75621d;
+  font-size: 10px;
+  opacity: 0.72;
+}
+
 .topbar {
   position: sticky;
   z-index: 30;
@@ -1117,6 +1163,27 @@ body.merge-page .bottom-bar {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  .patient-number-bar {
+    justify-content: flex-start;
+    gap: 7px;
+    padding: max(7px, env(safe-area-inset-top)) 13px 7px;
+  }
+
+  .patient-number-bar label {
+    flex: 1;
+    gap: 8px;
+  }
+
+  .patient-number-bar input {
+    width: min(128px, 38vw);
+    min-height: 38px;
+    font-size: 16px;
+  }
+
+  .patient-number-hint {
+    display: none;
+  }
+
   .topbar {
     min-height: 64px;
     padding: 9px 13px;
@@ -1305,6 +1372,10 @@ body {
   padding-top: max(11px, env(safe-area-inset-top));
 }
 
+body.text-page .topbar {
+  padding-top: 11px;
+}
+
 .card,
 .section-block,
 .photo-card,
@@ -1387,6 +1458,10 @@ body {
     padding-top: max(9px, env(safe-area-inset-top));
   }
 
+  body.text-page .topbar {
+    padding-top: 9px;
+  }
+
   .layout {
     padding-bottom: calc(102px + env(safe-area-inset-bottom));
   }
@@ -1403,7 +1478,7 @@ body {
       </div>
     </div>
     <div class="top-actions">
-      <button class="button button-primary" id="exportWordTop" type="button" disabled>生成并保存</button>
+      <button class="button button-primary" id="exportWordTop" type="button" disabled>生成当前病例</button>
     </div>
   </header>
 
@@ -1412,7 +1487,7 @@ body {
       <div>
         <span class="eyebrow">离线工作台 3 / 3</span>
         <h2>患者记录整合</h2>
-        <p>把文字台导出的问诊 Word 和照片台导出的当天照片 Word 一起导入。系统按姓名、诊断和日期自动合并。</p>
+        <p>把文字台的问诊 Word 和照片台的当天照片 Word 一次选进来，系统会自动找出同一位患者并合并；即使诊断名称略有不同也会优先按姓名和日期匹配。</p>
       </div>
     </div>
 
@@ -1420,26 +1495,28 @@ body {
       <div class="card-heading">
         <div>
           <h3>导入两份 Word 文档</h3>
-          <span class="hint">可一次选择多个文档；同名、同诊断、同日期会自动合并</span>
+          <span class="hint">建议一次选中全部文字 Word 和全部照片 Word</span>
         </div>
       </div>
       <div class="file-drop" id="packageDrop">
         <input class="upload-input" id="packageInput" type="file" accept=".docx,.json" multiple>
         <div>
-          <strong>拖入文字台和照片台导出的 Word 文档</strong>
-          <span>两份文档可以来自不同手机</span>
+          <strong>拖入或选择文字 Word 与照片 Word</strong>
+          <span>导入后自动配对，不需要手动逐个关联</span>
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-        <button class="button button-primary button-small" id="choosePackageButton" type="button">选择 Word 文档</button>
+        <button class="button button-primary button-small" id="choosePackageButton" type="button">一次选择全部 Word</button>
+        <button class="button button-quiet button-small" id="exportAllReadyButton" type="button" disabled>生成全部已配对</button>
         <button class="button button-danger button-small" id="clearAllButton" type="button">清空整合列表</button>
         <input class="upload-input" id="supplyTextInput" type="file" accept=".docx,.json">
         <input class="upload-input" id="supplyPhotoInput" type="file" accept=".docx,.json">
         <input class="upload-input" id="directPhotoInput" type="file" accept="image/*" multiple>
       </div>
       <div class="notice" style="margin-top:10px;">
-        请直接导入工作台原始导出的 Word，不要先在 Word 中重新保存。数据只在当前整合页中处理。
+        直接导入工作台原始导出的 Word。系统会先精确匹配；若诊断名称不同，会再按姓名和日期配对，并在页面上提示核对。
       </div>
+      <div class="notice" id="mergeResult" hidden></div>
     </section>
 
     <section class="card no-print">
@@ -2095,6 +2172,7 @@ body {
     cacheElements();
     bindEvents();
     await restoreCases();
+    if (autoPairRecords()) await saveCases();
     const firstCode = [...records.keys()][0] || "";
     selectedCode = firstCode;
     renderCaseList();
@@ -2107,6 +2185,7 @@ body {
       "packageDrop", "packageInput", "choosePackageButton", "clearAllButton",
       "supplyTextInput", "supplyPhotoInput", "directPhotoInput",
       "addPhotoDocumentButton", "addTextDocumentButton", "addDirectPhotosButton",
+      "exportAllReadyButton", "mergeResult",
       "caseCount", "readyCount", "waitingCount", "caseList", "selectedSummary",
       "selectedTitle", "selectedMeta", "selectedStatus", "selectedNotice",
       "selectedPhotos", "previewHint", "paper", "exportWordTop", "exportWordButton",
@@ -2171,6 +2250,7 @@ body {
     });
 
     elements.clearAllButton.addEventListener("click", clearAll);
+    elements.exportAllReadyButton.addEventListener("click", exportAllReady);
     elements.exportWordTop.addEventListener("click", exportWord);
     elements.exportWordButton.addEventListener("click", exportWord);
     elements.printButton.addEventListener("click", () => window.print());
@@ -2182,12 +2262,14 @@ body {
     elements.packageInput.value = "";
     if (!files.length) return;
 
-    let importedCount = 0;
+    const stats = { text: 0, photos: 0, errors: [] };
+    let importedFileCount = 0;
     for (const file of files) {
       try {
         const pkg = await window.ClinicPackage.read(file);
         const type = getPackageType(pkg);
         if (!type) throw new Error(`${file.name} 不是工作台导出的有效病例文档`);
+        importedFileCount += 1;
         if (type === "text") {
           const code = textPackageKey(pkg);
           const record = getOrCreateRecord(code);
@@ -2195,7 +2277,7 @@ body {
           record.updatedAt = Date.now();
           records.set(code, record);
           lastImportedCode = code;
-          importedCount += 1;
+          stats.text += 1;
         } else if (type === "photos") {
           const normalized = normalizePhotoRecord(pkg);
           const code = photoRecordKey(normalized);
@@ -2204,7 +2286,7 @@ body {
           record.updatedAt = Date.now();
           records.set(code, record);
           lastImportedCode = code;
-          importedCount += 1;
+          stats.photos += 1;
         } else {
           for (const entry of pkg.entries) {
             const normalized = normalizePhotoEntry(entry, pkg.recordDate);
@@ -2214,21 +2296,150 @@ body {
             record.updatedAt = Date.now();
             records.set(code, record);
             lastImportedCode = code;
-            importedCount += 1;
+            stats.photos += 1;
           }
         }
       } catch (error) {
-      showToast(error.message || "Word 文档无法读取");
+        stats.errors.push(`${file.name || "Word 文档"}：${error.message || "无法读取"}`);
       }
     }
 
-    if (!importedCount) return;
+    if (!importedFileCount) {
+      renderMergeResult(stats, 0);
+      showToast(stats.errors[0] || "Word 文档无法读取");
+      return;
+    }
+    const pairedCount = autoPairRecords();
     await saveCases();
     if (lastImportedCode && records.has(lastImportedCode)) selectedCode = lastImportedCode;
     else if (!selectedCode || !records.has(selectedCode)) selectedCode = [...records.keys()][0] || "";
     renderCaseList();
     renderSelectedCase();
-    showToast(`已导入 ${importedCount} 份病例文档，已自动显示最新病例`);
+    renderMergeResult(stats, pairedCount);
+    const assembledCount = [...records.values()].filter((record) => record.text && record.photos).length;
+    showToast(`已导入 ${importedFileCount} 份 Word，成功汇总 ${assembledCount} 位患者`);
+  }
+
+  function autoPairRecords() {
+    const textRecords = [...records.values()].filter((record) => record.text && !record.photos);
+    const photoRecords = [...records.values()].filter((record) => !record.text && record.photos);
+    if (!textRecords.length || !photoRecords.length) return 0;
+
+    const candidates = [];
+    for (const textRecord of textRecords) {
+      for (const photoRecord of photoRecords) {
+        const comparison = compareRecordIdentity(textRecord, photoRecord);
+        if (comparison.nameMatch === "none") continue;
+        const textCandidates = photoRecords.filter((candidate) =>
+          compareRecordIdentity(textRecord, candidate).nameMatch === comparison.nameMatch);
+        const photoCandidates = textRecords.filter((candidate) =>
+          compareRecordIdentity(candidate, photoRecord).nameMatch === comparison.nameMatch);
+        const uniquePair = textCandidates.length === 1 && photoCandidates.length === 1;
+        const confident =
+          (comparison.nameMatch === "exact" &&
+            (comparison.sameDate || comparison.sameDiagnosis || uniquePair)) ||
+          (comparison.nameMatch === "loose" &&
+            comparison.sameDate && uniquePair);
+        if (confident) candidates.push({ textRecord, photoRecord, comparison });
+      }
+    }
+    candidates.sort((left, right) => right.comparison.score - left.comparison.score);
+
+    const usedTexts = new Set();
+    const usedPhotos = new Set();
+    let pairedCount = 0;
+    for (const { textRecord, photoRecord, comparison } of candidates) {
+      if (usedTexts.has(textRecord.code) || usedPhotos.has(photoRecord.code)) continue;
+      usedTexts.add(textRecord.code);
+      usedPhotos.add(photoRecord.code);
+      mergeRecordPair(textRecord, photoRecord, comparison);
+      pairedCount += 1;
+    }
+    return pairedCount;
+  }
+
+  function compareRecordIdentity(textRecord, photoRecord) {
+    const patient = textRecord.text?.patient || {};
+    const photo = photoRecord.photos || {};
+    const textName = normalizeName(patient.name);
+    const photoName = normalizeName(photo.patientName);
+    const textDiagnosis = normalizeName(patient.diagnosis);
+    const photoDiagnosis = normalizeName(photo.diagnosis);
+    const textDate = normalizeDateKey(patient.visitDate);
+    const photoDate = normalizeDateKey(photo.visitDate);
+
+    let nameMatch = "none";
+    if (textName && textName === photoName) nameMatch = "exact";
+    else if (
+      Math.min(textName.length, photoName.length) >= 2 &&
+      (textName.includes(photoName) || photoName.includes(textName))
+    ) {
+      nameMatch = "loose";
+    }
+
+    const sameDate = Boolean(textDate && photoDate && textDate === photoDate);
+    const sameDiagnosis = Boolean(
+      textDiagnosis &&
+      photoDiagnosis &&
+      (textDiagnosis === photoDiagnosis ||
+        textDiagnosis.includes(photoDiagnosis) ||
+        photoDiagnosis.includes(textDiagnosis)),
+    );
+    const score =
+      (nameMatch === "exact" ? 100 : nameMatch === "loose" ? 60 : 0) +
+      (sameDate ? 30 : 0) +
+      (sameDiagnosis ? 20 : 0);
+    return { nameMatch, sameDate, sameDiagnosis, score };
+  }
+
+  function mergeRecordPair(textRecord, photoRecord, comparison) {
+    const patient = textRecord.text?.patient || {};
+    const photo = photoRecord.photos || {};
+    const warnings = [
+      ...(Array.isArray(textRecord.matchWarnings) ? textRecord.matchWarnings : []),
+      ...(Array.isArray(photoRecord.matchWarnings) ? photoRecord.matchWarnings : []),
+    ];
+    if (normalizeName(patient.diagnosis) !== normalizeName(photo.diagnosis)) {
+      warnings.push(`文字诊断“${patient.diagnosis || "未填"}”与照片诊断“${photo.diagnosis || "未填"}”不同，已自动按患者信息合并，请核对。`);
+    }
+    if (
+      patient.visitDate &&
+      photo.visitDate &&
+      normalizeDateKey(patient.visitDate) !== normalizeDateKey(photo.visitDate)
+    ) {
+      warnings.push(`文字日期 ${formatDate(patient.visitDate)} 与照片日期 ${formatDate(photo.visitDate)} 不同，请核对。`);
+    }
+    if (comparison.nameMatch === "loose") {
+      warnings.push(`姓名“${patient.name}”与照片记录“${photo.patientName}”相近，已自动配对，请核对。`);
+    }
+
+    const merged = {
+      ...textRecord,
+      code: textRecord.code,
+      text: textRecord.text,
+      photos: photo,
+      matchWarnings: [...new Set(warnings)],
+      updatedAt: Math.max(Number(textRecord.updatedAt) || 0, Number(photoRecord.updatedAt) || 0),
+    };
+    records.set(textRecord.code, merged);
+    records.delete(photoRecord.code);
+    if (selectedCode === photoRecord.code) selectedCode = textRecord.code;
+    if (lastImportedCode === photoRecord.code) lastImportedCode = textRecord.code;
+  }
+
+  function renderMergeResult(stats, pairedCount) {
+    const entries = [...records.values()];
+    const assembledCount = entries.filter((record) => record.text && record.photos).length;
+    const readyCount = entries.filter((record) => getStatus(record).ready).length;
+    const textOnly = entries.filter((record) => record.text && !record.photos).length;
+    const photoOnly = entries.filter((record) => !record.text && record.photos).length;
+    const warningCount = entries.filter((record) => record.matchWarnings?.length).length;
+    elements.mergeResult.hidden = false;
+    elements.mergeResult.innerHTML = `
+      <strong>本次导入：</strong>文字 ${stats.text} 份，照片 ${stats.photos} 组；
+      成功汇总 ${assembledCount} 位${pairedCount ? `（其中智能补配 ${pairedCount} 组）` : ""}。
+      <br>当前可导出 ${readyCount} 位；待照片 ${textOnly} 位；待文字 ${photoOnly} 位${warningCount ? `；${warningCount} 位有信息差异，请核对` : ""}。
+      ${stats.errors.length ? `<br><span style="color:var(--red)">未导入：${stats.errors.map(escapeHtml).join("；")}</span>` : ""}`;
   }
 
   async function importForSelected(file, expectedType) {
@@ -2249,14 +2460,9 @@ body {
       } else if (type === "photos") {
         normalized = normalizePhotoRecord(pkg);
       } else {
-        normalized = pkg.entries
-          .map((entry) => normalizePhotoEntry(entry, pkg.recordDate))
-          .find((entry) => photoRecordKey(entry) === selectedCode);
-        if (!normalized && pkg.entries.length === 1) {
-          normalized = normalizePhotoEntry(pkg.entries[0], pkg.recordDate);
-        }
+        normalized = findPhotoEntryForSelected(pkg.entries, pkg.recordDate);
         if (!normalized) {
-          throw new Error("这份当天照片文档中没有找到与当前患者相同的姓名、诊断和日期");
+          throw new Error("这份照片 Word 中没有找到能与当前患者唯一对应的姓名和日期");
         }
       }
       let targetCode = type === "text" ? textPackageKey(normalized) : photoRecordKey(normalized);
@@ -2280,6 +2486,24 @@ body {
     } catch (error) {
       showToast(error.message || "文档无法读取");
     }
+  }
+
+  function findPhotoEntryForSelected(entries, recordDate) {
+    const normalizedEntries = (entries || []).map((entry) => normalizePhotoEntry(entry, recordDate));
+    const exact = normalizedEntries.find((entry) => photoRecordKey(entry) === selectedCode);
+    if (exact) return exact;
+
+    const selected = records.get(selectedCode);
+    const patient = selected?.text?.patient || selected?.photos || {};
+    const name = normalizeName(patient.name || patient.patientName);
+    if (!name) return normalizedEntries.length === 1 ? normalizedEntries[0] : null;
+
+    const byName = normalizedEntries.filter((entry) => normalizeName(entry.patientName) === name);
+    if (byName.length === 1) return byName[0];
+    const selectedDate = normalizeDateKey(patient.visitDate);
+    const byNameAndDate = byName.filter((entry) => normalizeDateKey(entry.visitDate) === selectedDate);
+    if (byNameAndDate.length === 1) return byNameAndDate[0];
+    return null;
   }
 
   async function addDirectPhotos(files) {
@@ -2427,6 +2651,10 @@ body {
     elements.caseCount.textContent = String(entries.length);
     elements.readyCount.textContent = String(readyCount);
     elements.waitingCount.textContent = String(entries.length - readyCount);
+    elements.exportAllReadyButton.disabled = readyCount === 0;
+    elements.exportAllReadyButton.textContent = readyCount
+      ? `生成全部已配对 (${readyCount})`
+      : "生成全部已配对";
     elements.bottomStatus.textContent = entries.length
       ? `${entries.length} 个病例，${readyCount} 个可以导出`
       : "等待导入 Word 文档";
@@ -2467,11 +2695,14 @@ body {
     const patientPhotos = patientPhotosOf(record);
     const medicationPhotos = medicationPhotosOf(record);
     const photos = [...patientPhotos, ...medicationPhotos];
-    const notices = [];
+    const notices = Array.isArray(record.matchWarnings) ? [...record.matchWarnings] : [];
     const textDiagnosis = normalizeName(text?.patient?.diagnosis);
     const photoDiagnosis = normalizeName(record.photos?.diagnosis);
     if (textDiagnosis && photoDiagnosis && textDiagnosis !== photoDiagnosis) {
-      notices.push(`文字记录诊断为“${text.patient.diagnosis}”，照片台选择为“${record.photos.diagnosis}”，请人工确认。`);
+      const diagnosisNotice = `文字记录诊断为“${text.patient.diagnosis}”，照片台选择为“${record.photos.diagnosis}”，请人工确认。`;
+      if (!notices.some((notice) => notice.includes("诊断") && notice.includes("不同"))) {
+        notices.push(diagnosisNotice);
+      }
     }
     if (!text) notices.push("尚未导入问诊文字 Word，当前不能生成病历。");
     if (text?.patient?.needsPhotos && !photos.length) notices.push("该患者标记为需要附照，尚未导入当天照片 Word 或直接添加照片。");
@@ -2578,6 +2809,40 @@ body {
     return record.photos?.medicationPhotos || [];
   }
 
+  async function buildFinalDocument(record) {
+    if (!record?.text) throw new Error("病例缺少问诊文字 Word");
+    if (!window.ClinicDocx) throw new Error("Word 导出组件没有加载，请重新打开整合页");
+    const text = record.text;
+    const patient = text.patient || {};
+    const patientName = patient.name || record.photos?.patientName || "未填写姓名";
+    const photoRecorder = record.photos?.recorder || "未填写记录者";
+    const photos = [
+      ...patientPhotosOf(record).map((photo, index) => ({
+        ...photo,
+        caption: photo.caption || `患者照片记录者：${photoRecorder} · 患者：${patientName} · ${index + 1}`,
+      })),
+      ...medicationPhotosOf(record).map((photo, index) => ({
+        ...photo,
+        caption: photo.caption || `用药记录者：${photoRecorder} · 患者：${patientName} · ${index + 1}`,
+      })),
+    ];
+    const blob = await window.ClinicDocx.createDocx({
+      paragraphs: buildParagraphs(text),
+      images: photos.map((photo) => ({
+        dataUrl: photo.dataUrl,
+        width: photo.width,
+        height: photo.height,
+        caption: photo.caption,
+      })),
+    });
+    const fileName = [
+      patient.name || "未命名患者",
+      (patient.diagnosis || patient.chiefComplaint || "问诊记录").slice(0, 30),
+      formatDate(patient.visitDate),
+    ].filter(Boolean).join(" ").replace(/[\\/:*?"<>|]/g, "_");
+    return { blob, fileName: `${fileName}.docx` };
+  }
+
   async function exportWord() {
     const record = records.get(selectedCode);
     if (!record?.text) {
@@ -2591,22 +2856,6 @@ body {
       return;
     }
 
-    const text = record.text;
-    const patientName = text.patient?.name || record.photos?.patientName || "未填写姓名";
-    const photoRecorder = record.photos?.recorder || "未填写记录者";
-    const patientPhotos = patientPhotosOf(record);
-    const medicationPhotos = medicationPhotosOf(record);
-    const photos = [
-      ...patientPhotos.map((photo, index) => ({
-        ...photo,
-        caption: photo.caption || `患者照片记录者：${photoRecorder} · 患者：${patientName} · ${index + 1}`,
-      })),
-      ...medicationPhotos.map((photo, index) => ({
-        ...photo,
-        caption: photo.caption || `用药记录者：${photoRecorder} · 患者：${patientName} · ${index + 1}`,
-      })),
-    ];
-    const paragraphs = buildParagraphs(text);
     const buttons = [elements.exportWordTop, elements.exportWordButton];
     buttons.forEach((button) => {
       button.disabled = true;
@@ -2614,22 +2863,8 @@ body {
       button.textContent = "正在生成…";
     });
     try {
-      const blob = await window.ClinicDocx.createDocx({
-        paragraphs,
-        images: photos.map((photo) => ({
-          dataUrl: photo.dataUrl,
-          width: photo.width,
-          height: photo.height,
-          caption: photo.caption,
-        })),
-      });
-      const patient = text.patient || {};
-      const fileName = [
-        patient.name || "未命名患者",
-        (patient.diagnosis || patient.chiefComplaint || "问诊记录").slice(0, 30),
-        formatDate(patient.visitDate),
-      ].filter(Boolean).join(" ").replace(/[\\/:*?"<>|]/g, "_");
-      await saveDocumentToLibrary(blob, `${fileName}.docx`, record);
+      const { blob, fileName } = await buildFinalDocument(record);
+      await saveDocumentToLibrary(blob, fileName, record);
       await renderLibrary();
       showToast("最终病历已保存到“我的病历库”");
     } catch (error) {
@@ -2642,6 +2877,38 @@ body {
       });
       renderSelectedCase();
     }
+  }
+
+  async function exportAllReady() {
+    const readyRecords = [...records.values()].filter((record) => getStatus(record).ready);
+    if (!readyRecords.length) {
+      showToast("还没有自动配对完成、可以生成的病例");
+      return;
+    }
+    const button = elements.exportAllReadyButton;
+    button.disabled = true;
+    button.textContent = "正在汇总…";
+    let savedCount = 0;
+    const failedNames = [];
+    for (const record of readyRecords) {
+      try {
+        button.textContent = `正在生成 ${savedCount + 1}/${readyRecords.length}`;
+        const { blob, fileName } = await buildFinalDocument(record);
+        await saveDocumentToLibrary(blob, fileName, record);
+        savedCount += 1;
+      } catch (error) {
+        console.error(error);
+        failedNames.push(getCaseName(record));
+      }
+    }
+    await renderLibrary();
+    renderCaseList();
+    renderSelectedCase();
+    showToast(
+      failedNames.length
+        ? `已生成 ${savedCount} 份，${failedNames.length} 份失败：${failedNames.join("、")}`
+        : `已生成并保存 ${savedCount} 份汇总病历`,
+    );
   }
 
   async function saveDocumentToLibrary(blob, fileName, record) {
@@ -2870,7 +3137,7 @@ body {
       const record = await requestPromise(db.transaction(STORE, "readonly").objectStore(STORE).get(RECORD_KEY));
       if (!Array.isArray(record?.data)) return;
       record.data.forEach((item) => {
-        const code = normalizeCaseCode(item.code);
+        const code = String(item?.code || "");
         if (code) records.set(code, item);
       });
     } catch {
@@ -2889,6 +3156,8 @@ body {
     } catch {
       // UI is already cleared; storage cleanup is best effort.
     }
+    elements.mergeResult.hidden = true;
+    elements.mergeResult.innerHTML = "";
     renderCaseList();
     renderSelectedCase();
     showToast("整合列表已清空");
